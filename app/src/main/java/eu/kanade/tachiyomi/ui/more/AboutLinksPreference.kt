@@ -27,32 +27,14 @@ class AboutLinksPreference
 
             (holder.itemView as LinearLayout).apply {
                 checkHeightThen {
-                    val childCount = (this.getChildAt(0) as ViewGroup).childCount
-                    val childCount2 = (this.getChildAt(1) as ViewGroup).childCount
-                    val fullCount = childCount + childCount2
+                    val childCount = (this.getChildAt(0) as? ViewGroup)?.childCount ?: 0
                     orientation =
-                        if (width >= (56 * fullCount).dpToPx) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                        if (width >= (56 * childCount).dpToPx) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
                 }
             }
             holder.findViewById(R.id.btn_website).apply {
                 tooltipText = contentDescription
                 setOnClickListener { context.openInBrowser("https://mihon.app") }
-            }
-            holder.findViewById(R.id.btn_discord).apply {
-                tooltipText = contentDescription
-                setOnClickListener { context.openInBrowser("https://discord.gg/mihon") }
-            }
-            holder.findViewById(R.id.btn_x).apply {
-                tooltipText = contentDescription
-                setOnClickListener { context.openInBrowser("https://x.com/mihonapp") }
-            }
-            holder.findViewById(R.id.btn_facebook).apply {
-                tooltipText = contentDescription
-                setOnClickListener { context.openInBrowser("https://facebook.com/mihonapp") }
-            }
-            holder.findViewById(R.id.btn_reddit).apply {
-                tooltipText = contentDescription
-                setOnClickListener { context.openInBrowser("https://www.reddit.com/r/mihonapp") }
             }
             holder.findViewById(R.id.btn_github).apply {
                 tooltipText = contentDescription

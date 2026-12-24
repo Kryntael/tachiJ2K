@@ -39,6 +39,16 @@
             app:layout_constraintStart_toEndOf="@id/open_store_button"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/enabled_switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@string/enable_repo"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/edit_button"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/edit_button"
             style="?materialIconButtonStyle"
@@ -93,7 +103,7 @@
             android:ellipsize="end"
             android:textColor="?attr/colorOnBackground"
             android:textSize="16sp"
-            app:layout_constraintEnd_toStartOf="@id/edit_button"
+            app:layout_constraintEnd_toStartOf="@id/enabled_switch"
             app:layout_constraintStart_toEndOf="@id/discord_button"
             tools:text="Title" />
     </androidx.constraintlayout.widget.ConstraintLayout>

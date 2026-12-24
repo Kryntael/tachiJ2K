@@ -77,9 +77,25 @@ class RepoPresenter(
 
     fun getReposWithCreate(): List<RepoItem> {
         val metadataByUrl = preferences.extensionRepoMetadata().get()
+        val disabled = preferences.disabledExtensionRepos().get()
         return (listOf(CREATE_REPO_ITEM) + repos).map { repo ->
-            RepoItem(repo, if (repo == CREATE_REPO_ITEM) null else metadataByUrl[repo])
+            RepoItem(
+                repo = repo,
+                metadata = if (repo == CREATE_REPO_ITEM) null else metadataByUrl[repo],
+                isEnabled = repo == CREATE_REPO_ITEM || repo !in disabled,
+            )
         }
+    }
+
+    fun toggleRepoEnabled(repo: String) {
+        val disabled = preferences.disabledExtensionRepos().get().toMutableSet()
+        if (repo in disabled) {
+            disabled.remove(repo)
+        } else {
+            disabled.add(repo)
+        }
+        preferences.disabledExtensionRepos().set(disabled)
+        controller.updateRepos()
     }
 
     fun getRepoUrl(repo: String): String {
@@ -135,6 +151,10 @@ class RepoPresenter(
                 oldRepo?.let {
                     repos -= it
                     preferences.extensionRepoMetadata().set(preferences.extensionRepoMetadata().get() - it)
+                    val disabled = preferences.disabledExtensionRepos().get()
+                    if (it in disabled) {
+                        preferences.disabledExtensionRepos().set(disabled - it + resolvedUrl)
+                    }
                 }
                 repos += resolvedUrl
                 // validateRepo() above already fetched and saved metadata for resolvedUrl, but
@@ -164,6 +184,7 @@ class RepoPresenter(
         val safeRepo = repo ?: return
         repos -= safeRepo
         preferences.extensionRepoMetadata().set(preferences.extensionRepoMetadata().get() - safeRepo)
+        preferences.disabledExtensionRepos().set(preferences.disabledExtensionRepos().get() - safeRepo)
         controller.updateRepos()
     }
 

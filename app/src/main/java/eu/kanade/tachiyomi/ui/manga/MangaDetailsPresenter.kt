@@ -957,7 +957,7 @@ class MangaDetailsPresenter(
                                     }
                                 if (trackItem != null) {
                                     db.insertTrack(trackItem).executeAsBlocking()
-                                    if (item.service is EnhancedTrackService) {
+                                    if (item.service is EnhancedTrackService || preferences.autoSyncProgressFromTrackers().get()) {
                                         syncChaptersWithTrackServiceTwoWay(db, chapters, trackItem, item.service)
                                     }
                                     trackItem
@@ -1010,8 +1010,8 @@ class MangaDetailsPresenter(
                         db.insertTrack(binding).executeAsBlocking()
                     }
 
-                    if (service is EnhancedTrackService) {
-                        syncChaptersWithTrackServiceTwoWay(db, chapters, item, service)
+                    if (service is EnhancedTrackService || preferences.autoSyncProgressFromTrackers().get()) {
+                        syncChaptersWithTrackServiceTwoWay(db, chapters, binding ?: item, service)
                     }
                 }
                 fetchTracks()

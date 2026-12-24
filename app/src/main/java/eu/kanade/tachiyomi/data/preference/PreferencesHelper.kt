@@ -615,4 +615,13 @@ class PreferencesHelper(
     fun coverColors() = flowPrefs.getStringSet(Keys.coverColors, emptySet())
 
     fun useStaggeredGrid() = flowPrefs.getBoolean("use_staggered_grid", false)
+
+    /** Hours before re-scanning downloaded storage cache; <= 0 means manual refresh only. */
+    fun downloadCacheRenewInterval() = flowPrefs.getInt(Keys.downloadCacheRenewInterval, 1)
+
+    /** Pull and sync reading progress from all logged trackers, not only enhanced trackers. */
+    fun autoSyncProgressFromTrackers() = flowPrefs.getBoolean(Keys.autoSyncProgressFromTrackers, false)
+
+    /** Extension repo URLs that are temporarily disabled without being deleted. */
+    fun disabledExtensionRepos() = flowPrefs.getStringSet(Keys.disabledExtensionRepos, emptySet())
 }

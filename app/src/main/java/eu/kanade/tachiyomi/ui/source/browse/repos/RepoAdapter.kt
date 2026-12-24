@@ -58,5 +58,7 @@ class RepoAdapter(
         )
 
         fun onItemDelete(position: Int)
+
+        fun onToggleEnabled(position: Int)
     }
 }

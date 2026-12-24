@@ -55,10 +55,14 @@ class DownloadCache(
     private val protoBuf: ProtoBuf = Injekt.get(),
 ) {
     /**
-     * The interval after which this cache should be invalidated. 1 hour shouldn't cause major
-     * issues, as the cache is only used for UI feedback.
+     * The interval (in ms) after which this cache should be invalidated. A configured value <= 0
+     * disables automatic time-based renewal (manual refresh only).
      */
-    private val renewInterval = TimeUnit.HOURS.toMillis(1)
+    private val renewInterval: Long
+        get() {
+            val hours = preferences.downloadCacheRenewInterval().get()
+            return if (hours <= 0) Long.MAX_VALUE else TimeUnit.HOURS.toMillis(hours.toLong())
+        }
 
     /**
      * The last time the cache was refreshed.
@@ -249,7 +253,9 @@ class DownloadCache(
     @Synchronized
     private fun launchRenewIfNeeded(force: Boolean) {
         if (renewJob?.isActive == true) return
-        if (!force && lastRenew + renewInterval >= System.currentTimeMillis()) return
+        if (!force && lastRenew > 0L && (renewInterval == Long.MAX_VALUE || System.currentTimeMillis() - lastRenew <= renewInterval)) {
+            return
+        }
         lastRenew = System.currentTimeMillis()
         renewJob =
             scope.launch {

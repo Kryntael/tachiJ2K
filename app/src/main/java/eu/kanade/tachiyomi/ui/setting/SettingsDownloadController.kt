@@ -67,6 +67,23 @@ class SettingsDownloadController : SettingsController() {
                 entryValues = (1..15).toList()
                 valueFormatter = { context.resources.getQuantityString(R.plurals.num_pages, it, it) }
             }
+            intListPreference(activity) {
+                bindTo(preferences.downloadCacheRenewInterval())
+                titleRes = R.string.download_cache_renew_interval
+                summaryRes = R.string.download_cache_renew_interval_summary
+                entriesRes =
+                    arrayOf(
+                        R.string.download_cache_renew_manual,
+                        R.string.download_cache_renew_1h,
+                        R.string.download_cache_renew_3h,
+                        R.string.download_cache_renew_6h,
+                        R.string.download_cache_renew_12h,
+                        R.string.download_cache_renew_24h,
+                        R.string.download_cache_renew_7d,
+                    )
+                entryValues = listOf(-1, 1, 3, 6, 12, 24, 168)
+                defaultValue = 1
+            }
 
             val dbCategories = db.getCategories().executeAsBlocking()
             val categories = listOf(Category.createDefault(context)) + dbCategories

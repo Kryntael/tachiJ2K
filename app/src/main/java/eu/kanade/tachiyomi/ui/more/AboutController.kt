@@ -33,7 +33,6 @@ import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.localeContext
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.toast
-import eu.kanade.tachiyomi.util.view.openInBrowser
 import eu.kanade.tachiyomi.util.view.snack
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +69,7 @@ class AboutController : SettingsController() {
                         Intent(
                             Intent.ACTION_VIEW,
                             if (BuildConfig.DEBUG) {
-                                "https://github.com/Jays2Kings/tachiyomiJ2K/commits/master"
+                                "https://github.com/Kryntael/tachiJ2K/commits/master"
                             } else {
                                 RELEASE_URL
                             }.toUri(),
@@ -118,24 +117,21 @@ class AboutController : SettingsController() {
                 titleRes = R.string.build_time
                 summary = getFormattedBuildTime(dateFormat)
             }
+            preference {
+                key = "pref_android_app_info"
+                titleRes = R.string.app_info
+                onClick {
+                    activity?.let {
+                        val intent =
+                            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = "package:${it.packageName}".toUri()
+                            }
+                        startActivity(intent)
+                    }
+                }
+            }
 
             preferenceCategory {
-                preference {
-                    key = "pref_about_help_translate"
-                    titleRes = R.string.help_translate
-
-                    onClick {
-                        openInBrowser("https://hosted.weblate.org/projects/mihon/tachiyomij2k/")
-                    }
-                }
-                preference {
-                    key = "pref_about_helpful_translation_links"
-                    titleRes = R.string.helpful_translation_links
-
-                    onClick {
-                        openInBrowser("https://mihon.app/docs/contribute#translation")
-                    }
-                }
                 preference {
                     key = "pref_oss"
                     titleRes = R.string.open_source_licenses

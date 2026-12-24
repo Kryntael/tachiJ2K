@@ -53,6 +53,7 @@ class RepoHolder(
     fun bind(
         repo: String,
         metadata: RepoMetadata?,
+        isEnabled: Boolean = true,
     ) {
         // Set capitalized title.
         binding.editText.setOnEditorActionListener { _, actionId, _ ->
@@ -63,24 +64,40 @@ class RepoHolder(
         }
         createRepo = repo == RepoPresenter.CREATE_REPO_ITEM
         hasDiscord = metadata?.discordUrl != null
+        binding.enabledSwitch.setOnCheckedChangeListener(null)
         if (createRepo) {
             binding.title.text = itemView.context.getString(R.string.action_add_repo)
             binding.title.setTextColor(
                 ContextCompat.getColor(itemView.context, R.color.material_on_background_disabled),
             )
+            binding.title.alpha = 1f
             regularDrawable = ContextCompat.getDrawable(itemView.context, R.drawable.ic_add_24dp)
             binding.editButton.icon = null
             binding.editText.setText(adapter.pendingUrl.orEmpty())
             adapter.pendingUrl = null
             binding.editText.hint = ""
             binding.discordButton.isVisible = false
+            binding.enabledSwitch.isVisible = false
         } else {
             binding.title.text = metadata?.name?.takeIf { it.isNotBlank() } ?: repo
             binding.title.maxLines = 2
             binding.title.setTextColor(itemView.context.getResourceColor(R.attr.colorOnBackground))
+            binding.title.alpha = if (isEnabled) 1f else 0.5f
             regularDrawable = ContextCompat.getDrawable(itemView.context, R.drawable.ic_open_in_webview_24dp)
             binding.openStoreButton.setOnClickListener {
                 adapter.repoItemListener.onLogoClick(flexibleAdapterPosition)
+            }
+            binding.enabledSwitch.isVisible = true
+            binding.enabledSwitch.isChecked = isEnabled
+            binding.enabledSwitch.contentDescription =
+                itemView.context.getString(if (isEnabled) R.string.disable_repo else R.string.enable_repo)
+            binding.enabledSwitch.setOnCheckedChangeListener { _, _ ->
+                val position = flexibleAdapterPosition
+                if (position >= 0) {
+                    binding.enabledSwitch.post {
+                        adapter.repoItemListener.onToggleEnabled(position)
+                    }
+                }
             }
             binding.editText.setText(repo)
         }
@@ -92,6 +109,7 @@ class RepoHolder(
         binding.title.isInvisible = editing
         binding.editText.isInvisible = !editing
         binding.discordButton.isVisible = !editing && !createRepo && hasDiscord
+        binding.enabledSwitch.isVisible = !editing && !createRepo
         if (editing) {
             binding.editText.inputType = InputType.TYPE_TEXT_VARIATION_URI
             binding.editText.requestFocus()

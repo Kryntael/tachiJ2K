@@ -59,9 +59,19 @@ class SettingsBrowseController : SettingsController() {
                 preference {
                     key = "pref_edit_extension_repos"
 
-                    val repoCount = preferences.extensionRepos().get().count()
+                    val allRepos = preferences.extensionRepos().get()
+                    val disabledCount = preferences.disabledExtensionRepos().get().count { it in allRepos }
+                    val repoCount = allRepos.size
                     titleRes = R.string.extension_repos
-                    if (repoCount > 0) summary = context.resources.getQuantityString(R.plurals.num_repos, repoCount, repoCount)
+                    if (repoCount > 0) {
+                        val baseSummary = context.resources.getQuantityString(R.plurals.num_repos, repoCount, repoCount)
+                        summary =
+                            if (disabledCount > 0) {
+                                "$baseSummary ($disabledCount ${context.getString(R.string.repo_disabled).lowercase()})"
+                            } else {
+                                baseSummary
+                            }
+                    }
 
                     onClick { router.pushController(RepoController().withFadeTransaction()) }
                 }

@@ -1,81 +1,52 @@
-| Download | Contribute | Support Server |
-|-------|----------|---------|
-| [![release](https://img.shields.io/github/release/jays2kings/tachiyomi.svg?maxAge=3600&label=download)](https://github.com/jays2kings/tachiyomiJ2K/releases) | [![Translation status](https://hosted.weblate.org/widgets/tachiyomi/-/tachiyomi-j2k/svg-badge.svg)](https://hosted.weblate.org/engage/tachiyomi/?utm_source=widget) | [![Discord](https://img.shields.io/discord/349436576037732353.svg?label=discord&labelColor=7289da&color=2c2f33&style=flat)](https://discord.gg/mihon) |
+# ![app icon](./.github/readme-images/app-icon.png) TachiJ2K
 
+**TachiJ2K** is a **personal-use** free and open source manga reader for Android 8.0 (API 26) and above. It is a personal fork of the original [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K) (originally based on Tachiyomi, now continued as [Mihon](https://mihon.app)), customized with Komikku-inspired and other quality-of-life features that I like to use.
 
-# ![app icon](./.github/readme-images/app-icon.png)TachiyomiJ2K
-TachiyomiJ2K is a free and open source manga reader for Android 6.0 and above. Based on the original Tachiyomi, now continued as [Mihon](https://mihon.app)
+> **Important Note:** This repository is maintained strictly for personal use. There is no official support channel, Discord server, or guarantee of compatibility with upstream forks. For general docs, extension info, or upstream projects, please visit [Mihon](https://mihon.app) or the original [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K) repository.
 
 ![screenshots of app](./.github/readme-images/screens.gif)
 
 ## Features
 
-Features of Tachiyomi include:
-* Online reading from a variety of sources
+Core TachiyomiJ2K / Mihon features:
+* Online reading from a variety of sources (with `extensions-lib` 1.3–1.6 support)
 * Local reading of downloaded content
-* A configurable reader with multiple viewers, reading directions and other settings.
-* [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.io/explore/anime), [Shikimori](https://shikimori.one), and [Manga Updates](https://www.mangaupdates.com/) support
-* Categories to organize your library
-* Automatic light and dark themes
-* Schedule updating your library for new chapters
-* Create backups locally to read offline or to your desired cloud service 
+* Configurable reader with multiple viewers, reading directions, and display options
+* Tracker support: [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.io/explore/anime), [Shikimori](https://shikimori.one), [MangaUpdates](https://www.mangaupdates.com/), [Bangumi](https://bgm.tv/), [Hikka](https://hikka.io/), [MangaBaka](https://mangabaka.dev/), Komga, Kavita, and Suwayomi
+* Categories to organize your library (including dynamic categories)
+* Manga details screens themed by manga covers
+* Dual-page merging while reading on tablets/large screens
+* Grouped updates in Recents and update notifications with manga covers
+* Expanded one-handed toolbar and floating searchbar
+* Staggered library grid and drag-and-drop sorting
+* Stats page and Material You themes
+* Local backups and automatic scheduled library updates
+* Auto-install app updates and extension updates (Android 12+)
+* Batch auto-source migration
 
-Plus some new features in this fork such as:
-* New Manga details screens, themed by their manga covers
-* Combine 2 pages while reading into a single one for a better tablet experience
-* An expanded toolbar for easier one handed use (with the option to reduce the size back down)
-* Floating searchbar to easily start a search in your library or while browsing
-* Library redesigned as a single list view: See categories listed in a vertical view, that can be collasped or expanded with a tap
-* Staggered Library grid
-* Drag & Drop Sorting in Library
-* Dynamic Categories: Group your library automatically by the tags, tracking status, source, and more
-* New Recents page: Providing quick access to newly added manga, new chapters, and to continue where you left on in a series
-* Stats Page
-* New Themes
-* Dynamic Shortcuts: open the latest chapter of what you were last reading right from your homescreen
-* [New material snackbar](.github/readme-images/material%20snackbar.png): Removing manga now auto deletes chapters and has an undo button in case you change your mind
-* Batch Auto-Source Migration (taken from [TachiyomiEH](https://github.com/NerdNumber9/TachiyomiEH))
-* [Share sheets upgrade for Android 10](.github/readme-images/share%20menu.png)
-* View all chapters right in the reader
-* A lot more Material Design You additions
-* Android 12 features such as automatic extension and app updates
+Additional Komikku-inspired & personal improvements in this fork:
+* **Resumable page downloads:** Interrupted image downloads keep their partial `.tmp` file and resume via HTTP `Range` headers instead of restarting from scratch (with automatic fallback if a server doesn't support partial content).
+* **Configurable download cache refresh interval:** Choose how often the app re-scans downloaded storage (instead of a fixed 1-hour interval), under *Settings → Downloads*.
+* **Enable / disable extension repos:** Toggle individual extension repositories on or off without deleting them, with clear visual state.
+* **Auto 2-way tracker progress sync option:** Optional setting under *Settings → Tracking* to pull and sync reading progress from all logged trackers (not only enhanced trackers) during library updates and tracker refreshes.
+* **Android native "App info" shortcut:** Quick access to the system App info page directly from *About*.
+* **Rebranded identity & refreshed icon:** Updated app name (`TachiJ2K`), cleaned-up About links, and a refreshed app icon variant.
 
-## Issues, Feature Requests and Contributing
+## Building
 
-Please make sure to read the full guidelines. Your issue may be closed without warning if you do not.
+1. Clone this repository and open it in Android Studio, or build via Gradle with JDK 21:
+   ```bash
+   ./gradlew assembleStandardRelease
+   ```
+2. Automated CI builds are configured in `.github/workflows/build_push.yml`.
 
-<details><summary>Issues</summary>
+## Important Information & Credits
 
-1. **Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://github.com/jays2kings/tachiyomi/releases) and the already opened [issues](https://github.com/mihonapp/mihon/issues).**
-2. If you are unsure, ask here: [![Discord](https://img.shields.io/discord/349436576037732353.svg)](https://discord.gg/mihon)
-
-</details>
-
-<details><summary>Bugs</summary>
-
-* Include version (Setting > About > Version)
- * If not latest, try updating, it may have already been solved
- * Dev version is equal to the number of commits as seen in the main page
-* Include steps to reproduce (if not obvious from description)
-* Include screenshot (if needed)
-* If it could be device-dependent, try reproducing on another device (if possible)
-* For large logs use http://pastebin.com/ (or similar)
-* Don't group unrelated requests into one issue
-
-</details>
-
-<details><summary>Feature Requests</summary>
-
-* Write a detailed issue, explaning what it should do or how. Avoid writing just "like X app does"
-* Include screenshot (if needed)
-
-Source requests should be checked at https://mihon.app/docs/faq/browse/extensions, they do not belong in this repository.
-</details>
-
-## FAQ
-
-[See our website.](https://mihon.app/)
-You can also reach out to us on [Discord](https://discord.gg/mihon).
+* **Upstream projects:**
+  * Original TachiyomiJ2K: https://github.com/Jays2Kings/tachiyomiJ2K
+  * Mihon (continuation of Tachiyomi): https://mihon.app / https://github.com/mihonapp
+* **Extensions & sources:** This app does not bundle any content or sources. Please refer to [Mihon's documentation](https://mihon.app/docs/faq/browse/extensions) for extension information.
+* **Backups:** Always keep regular backups (*Settings → Backup and restore*) before updating between forks or custom builds.
 
 ## License
 

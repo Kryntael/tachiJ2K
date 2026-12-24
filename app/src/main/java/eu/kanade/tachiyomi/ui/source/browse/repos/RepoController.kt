@@ -157,6 +157,12 @@ class RepoController(
         activity?.openInBrowser(discordUrl.toUri())
     }
 
+    override fun onToggleEnabled(position: Int) {
+        val item = adapter?.getItem(position) as? RepoItem ?: return
+        if (item.repo == RepoPresenter.CREATE_REPO_ITEM) return
+        presenter.toggleRepoEnabled(item.repo)
+    }
+
     private fun isNotOnline(showSnackbar: Boolean = true): Boolean {
         if (activity == null || !activity!!.isOnline()) {
             if (showSnackbar) view?.snack(R.string.no_network_connection)

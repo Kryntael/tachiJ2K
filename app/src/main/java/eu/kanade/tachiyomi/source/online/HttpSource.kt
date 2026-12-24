@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.asObservableSuccess
+import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -477,6 +478,37 @@ abstract class HttpSource : CatalogueSource {
         client
             .newCachelessCallWithProgress(imageRequest(page), page)
             .awaitSuccess()
+
+    /**
+     * Returns true when this source uses the default [getImage] implementation, meaning an HTTP
+     * Range request on [imageRequest] produces a byte-compatible partial image stream.
+     */
+    internal fun supportsResumableImageDownload(): Boolean {
+        var cls: Class<*>? = javaClass
+        while (cls != null && cls != HttpSource::class.java) {
+            if (cls.declaredMethods.any { it.name == "getImage" }) {
+                return false
+            }
+            cls = cls.superclass
+        }
+        return true
+    }
+
+    /**
+     * Requests [page]'s image starting at [startByte] using an HTTP Range header.
+     * Callers must handle 206 (append), 200 (overwrite), and 416 (restart from 0).
+     */
+    internal suspend fun getImageWithRange(
+        page: Page,
+        startByte: Long,
+    ): Response {
+        val request =
+            imageRequest(page)
+                .newBuilder()
+                .header("Range", "bytes=$startByte-")
+                .build()
+        return client.newCachelessCallWithProgress(request, page).await()
+    }
 
     /**
      * Returns the request for getting the source image. Override only if it's needed to override

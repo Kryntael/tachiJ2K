@@ -266,4 +266,10 @@ object PreferenceKeys {
     const val readerVerticalSeekbarDockLeft = "reader_vertical_seekbar_dock_left"
 
     const val readerVerticalSeekbarHeightPercent = "reader_vertical_seekbar_height_percent"
+
+    const val downloadCacheRenewInterval = "download_cache_renew_interval"
+
+    const val autoSyncProgressFromTrackers = "auto_sync_progress_from_trackers"
+
+    const val disabledExtensionRepos = "disabled_extension_repos"
 }

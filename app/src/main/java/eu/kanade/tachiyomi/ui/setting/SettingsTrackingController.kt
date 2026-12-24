@@ -48,6 +48,11 @@ class SettingsTrackingController :
                 titleRes = R.string.update_tracking_marked_read
                 defaultValue = false
             }
+            switchPreference {
+                bindTo(preferences.autoSyncProgressFromTrackers())
+                titleRes = R.string.auto_sync_progress_from_trackers
+                summaryRes = R.string.auto_sync_progress_from_trackers_summary
+            }
             preferenceCategory {
                 titleRes = R.string.services
 

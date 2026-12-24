@@ -57,6 +57,8 @@ import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -498,10 +500,6 @@ class Downloader(
 
         val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
         val filename = String.format("%0${digitCount}d", page.number)
-        val tmpFile = tmpDir.findFile("$filename.tmp")
-
-        // Delete temp file if it exists
-        tmpFile?.delete()
 
         // Try to find the image file
         val imageFile = tmpDir.listFiles()?.find { it.name!!.startsWith("$filename.") || it.name!!.startsWith("${filename}__001") }
@@ -545,7 +543,19 @@ class Downloader(
     }
 
     /**
-     * Downloads the image from network to a file in tmpDir.
+     * Opens an append-mode [OutputStream] for [file], supporting both `file://` and SAF `content://` URIs.
+     */
+    private fun openAppendOutputStream(file: UniFile): OutputStream? {
+        val path = file.filePath
+        if (file.uri.scheme == "file" && path != null) {
+            return FileOutputStream(File(path), true)
+        }
+        return context.contentResolver.openOutputStream(file.uri, "wa")
+    }
+
+    /**
+     * Downloads the image from network to a file in tmpDir, resuming from any partial `$filename.tmp`
+     * file via HTTP `Range` requests when the source uses the default [HttpSource.getImage].
      *
      * @param page the page to download.
      * @param source the source of the page.
@@ -560,19 +570,79 @@ class Downloader(
     ): UniFile {
         page.status = Page.State.DOWNLOAD_IMAGE
         page.progress = 0
+        val canResume = source.supportsResumableImageDownload()
+        if (!canResume) {
+            tmpDir.findFile("$filename.tmp")?.delete()
+        }
         return flow {
-            val response = source.getImage(page)
-            val file = tmpDir.createFile("$filename.tmp")
+            var file = tmpDir.findFile("$filename.tmp")
+            val existingBytes = if (canResume && file != null) file.length().coerceAtLeast(0L) else 0L
+            var response: Response? = null
             try {
-                response.body.source().saveTo(file.openOutputStream())
-                val extension = getImageExtension(response, file)
-                file.renameTo("$filename.$extension")
+                var append = false
+                if (existingBytes > 0L) {
+                    val rangedResponse = source.getImageWithRange(page, existingBytes)
+                    when {
+                        rangedResponse.code == 416 -> {
+                            // Server rejected our range (e.g. file changed or already complete); restart cleanly.
+                            rangedResponse.close()
+                            file?.delete()
+                            file = null
+                            response = source.getImage(page)
+                        }
+                        rangedResponse.code == 206 -> {
+                            val contentRange = rangedResponse.header("Content-Range")
+                            val validRange = contentRange == null || contentRange.startsWith("bytes $existingBytes-")
+                            if (validRange) {
+                                response = rangedResponse
+                                append = true
+                            } else {
+                                rangedResponse.close()
+                                file?.delete()
+                                file = null
+                                response = source.getImage(page)
+                            }
+                        }
+                        rangedResponse.code == 200 -> {
+                            // Server ignored Range and sent the full image.
+                            response = rangedResponse
+                        }
+                        else -> {
+                            val code = rangedResponse.code
+                            rangedResponse.close()
+                            throw Exception("HTTP $code")
+                        }
+                    }
+                } else {
+                    response = source.getImage(page)
+                }
+
+                val activeResponse = checkNotNull(response)
+                val targetFile = file ?: tmpDir.createFile("$filename.tmp")
+                file = targetFile
+                val out =
+                    if (append) {
+                        openAppendOutputStream(targetFile)
+                            ?: run {
+                                targetFile.delete()
+                                file = null
+                                throw Exception("Unable to resume partial download stream")
+                            }
+                    } else {
+                        targetFile.openOutputStream()
+                    }
+                activeResponse.body.source().saveTo(out)
+                val extension = getImageExtension(activeResponse, targetFile)
+                targetFile.renameTo("$filename.$extension")
+                emit(targetFile)
             } catch (e: Exception) {
-                response.close()
-                file.delete()
+                response?.close()
+                // Keep partial .tmp files when resuming is supported so retries continue from where we stopped.
+                if (!canResume) {
+                    file?.delete()
+                }
                 throw e
             }
-            emit(file)
         }
             // Retry 3 times, waiting 2, 4 and 8 seconds between attempts.
             .retryWhen { _, attempt ->
@@ -597,6 +667,7 @@ class Downloader(
         tmpDir: UniFile,
         filename: String,
     ): UniFile {
+        tmpDir.findFile("$filename.tmp")?.delete()
         val tmpFile = tmpDir.createFile("$filename.tmp")
         cacheFile.inputStream().use { input ->
             tmpFile.openOutputStream().use { output ->

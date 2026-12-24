@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateJob
+import eu.kanade.tachiyomi.data.track.EnhancedTrackService
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.util.system.isOnline
@@ -29,14 +30,28 @@ fun syncChaptersWithTrackServiceTwoWay(
     remoteTrack: Track,
     service: TrackService,
 ) {
+    val isEnhanced = service is EnhancedTrackService
     val sortedChapters = chapters.sortedBy { it.chapter_number }
-    sortedChapters
-        .filter { chapter -> chapter.chapter_number <= remoteTrack.last_chapter_read && !chapter.read }
-        .forEach { it.read = true }
-    db.updateChaptersProgress(sortedChapters).executeAsBlocking()
+    if (remoteTrack.last_chapter_read > 0f || isEnhanced) {
+        val updatedChapters =
+            sortedChapters
+                .filter { chapter ->
+                    val numberValid = isEnhanced || chapter.chapter_number >= 0f
+                    numberValid && chapter.chapter_number <= remoteTrack.last_chapter_read && !chapter.read
+                }
+        if (updatedChapters.isNotEmpty()) {
+            updatedChapters.forEach { it.read = true }
+            db.updateChaptersProgress(updatedChapters).executeAsBlocking()
+        }
+    }
 
     // only take into account continuous reading
     val localLastRead = sortedChapters.takeWhile { it.read }.lastOrNull()?.chapter_number ?: 0F
+
+    // Never overwrite a higher remote count downward on standard trackers (e.g. missing/skipped chapters locally).
+    if (!isEnhanced && localLastRead <= remoteTrack.last_chapter_read) {
+        return
+    }
 
     // update remote
     remoteTrack.last_chapter_read = localLastRead
