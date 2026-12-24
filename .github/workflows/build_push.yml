@@ -59,8 +59,23 @@ jobs:
           echo "Using build-tools $BTV"
           echo "BUILD_TOOLS_VERSION=$BTV" >> $GITHUB_ENV
 
-      - name: Sign APK
+      - name: Check signing secrets
         if: env.VERSION_TAG != ''
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY" ] && [ -n "$ALIAS" ] && [ -n "$KEY_STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "HAS_SIGNING_KEY=true" >> $GITHUB_ENV
+          else
+            echo "HAS_SIGNING_KEY=false" >> $GITHUB_ENV
+            echo "::warning::Signing secrets are not configured; creating an unsigned draft release."
+          fi
+
+      - name: Sign APK
+        if: env.VERSION_TAG != '' && env.HAS_SIGNING_KEY == 'true'
         uses: r0adkll/sign-android-release@v1
         with:
           releaseDirectory: app/build/outputs/apk/standard/release
@@ -76,24 +91,35 @@ jobs:
         run: |
           set -e
 
-          mv app/build/outputs/apk/standard/release/app-standard-universal-release-unsigned-signed.apk tachij2k-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum tachij2k-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
+          if [ "$HAS_SIGNING_KEY" = "true" ]; then
+            SRC_SUFFIX="unsigned-signed"
+            DST_SUFFIX=""
+            SIGNED_NOTE=""
+          else
+            SRC_SUFFIX="unsigned"
+            DST_SUFFIX="-unsigned"
+            SIGNED_NOTE="> **Note:** These APKs are **unsigned** because repository signing secrets (\`SIGNING_KEY\`, \`ALIAS\`, \`KEY_STORE_PASSWORD\`, \`KEY_PASSWORD\`) are not configured yet. Sign them before installing on Android, or add the secrets and re-run the workflow."
+          fi
+          echo "SIGNED_NOTE=$SIGNED_NOTE" >> $GITHUB_ENV
+
+          mv "app/build/outputs/apk/standard/release/app-standard-universal-release-${SRC_SUFFIX}.apk" "tachij2k-${VERSION_TAG}${DST_SUFFIX}.apk"
+          sha=`sha256sum "tachij2k-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_UNIVERSAL_SHA=$sha" >> $GITHUB_ENV
 
-          cp app/build/outputs/apk/standard/release/app-standard-arm64-v8a-release-unsigned-signed.apk tachij2k-arm64-v8a-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum tachij2k-arm64-v8a-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
+          cp "app/build/outputs/apk/standard/release/app-standard-arm64-v8a-release-${SRC_SUFFIX}.apk" "tachij2k-arm64-v8a-${VERSION_TAG}${DST_SUFFIX}.apk"
+          sha=`sha256sum "tachij2k-arm64-v8a-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_ARM64_V8A_SHA=$sha" >> $GITHUB_ENV
 
-          cp app/build/outputs/apk/standard/release/app-standard-armeabi-v7a-release-unsigned-signed.apk tachij2k-armeabi-v7a-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum tachij2k-armeabi-v7a-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
+          cp "app/build/outputs/apk/standard/release/app-standard-armeabi-v7a-release-${SRC_SUFFIX}.apk" "tachij2k-armeabi-v7a-${VERSION_TAG}${DST_SUFFIX}.apk"
+          sha=`sha256sum "tachij2k-armeabi-v7a-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_ARMEABI_V7A_SHA=$sha" >> $GITHUB_ENV
 
-          cp app/build/outputs/apk/standard/release/app-standard-x86-release-unsigned-signed.apk tachij2k-x86-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum tachij2k-x86-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
+          cp "app/build/outputs/apk/standard/release/app-standard-x86-release-${SRC_SUFFIX}.apk" "tachij2k-x86-${VERSION_TAG}${DST_SUFFIX}.apk"
+          sha=`sha256sum "tachij2k-x86-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_X86_SHA=$sha" >> $GITHUB_ENV
 
-          cp app/build/outputs/apk/standard/release/app-standard-x86_64-release-unsigned-signed.apk tachij2k-x86_64-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum tachij2k-x86_64-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
+          cp "app/build/outputs/apk/standard/release/app-standard-x86_64-release-${SRC_SUFFIX}.apk" "tachij2k-x86_64-${VERSION_TAG}${DST_SUFFIX}.apk"
+          sha=`sha256sum "tachij2k-x86_64-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_X86_64_SHA=$sha" >> $GITHUB_ENV
 
       - name: Create Release
@@ -103,23 +129,29 @@ jobs:
           tag_name: ${{ env.VERSION_TAG }}
           name: TachiJ2K ${{ env.VERSION_TAG }}
           body: |
+            ${{ env.SIGNED_NOTE }}
+
+            ### What's New
+            - Rebranded to **TachiJ2K** with refreshed app icon and cleaned-up About/README links (Mihon & original TachiyomiJ2K kept)
+            - Resumable page downloads via HTTP `Range` requests
+            - Configurable download storage cache refresh interval (*Settings → Downloads*)
+            - Opt-in auto 2-way tracker progress sync for all logged trackers (*Settings → Tracking*)
+            - Enable/disable toggle for extension stores
+            - Android native **App info** shortcut in *About*
+
             ---
 
             ### Checksums
 
             | Variant | SHA-256 |
             | ------- | ------- |
-            | Universal | ${{ env.APK_UNIVERSAL_SHA }}
-            | arm64-v8a | ${{ env.APK_ARM64_V8A_SHA }}
-            | armeabi-v7a | ${{ env.APK_ARMEABI_V7A_SHA }}
+            | Universal | ${{ env.APK_UNIVERSAL_SHA }} |
+            | arm64-v8a | ${{ env.APK_ARM64_V8A_SHA }} |
+            | armeabi-v7a | ${{ env.APK_ARMEABI_V7A_SHA }} |
             | x86 | ${{ env.APK_X86_SHA }} |
             | x86_64 | ${{ env.APK_X86_64_SHA }} |
           files: |
-            tachij2k-${{ env.VERSION_TAG }}.apk
-            tachij2k-arm64-v8a-${{ env.VERSION_TAG }}.apk
-            tachij2k-armeabi-v7a-${{ env.VERSION_TAG }}.apk
-            tachij2k-x86-${{ env.VERSION_TAG }}.apk
-            tachij2k-x86_64-${{ env.VERSION_TAG }}.apk
+            tachij2k-*.apk
           draft: true
           prerelease: false
         env:
