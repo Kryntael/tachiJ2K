@@ -14,7 +14,7 @@ import eu.kanade.tachiyomi.extension.model.RepoMetadata
 class RepoItem(
     val repo: String,
     val metadata: RepoMetadata? = null,
-    val isEnabled: Boolean = true,
+    val repoEnabled: Boolean = true,
 ) : AbstractFlexibleItem<RepoHolder>() {
     /**
      * Whether this item is currently selected.
@@ -56,7 +56,7 @@ class RepoItem(
         position: Int,
         payloads: List<Any?>?,
     ) {
-        holder.bind(repo, metadata, isEnabled)
+        holder.bind(repo, metadata, repoEnabled)
         holder.isEditing(isEditing)
         holder.setLoading(isLoading)
     }

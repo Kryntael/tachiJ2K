@@ -82,7 +82,7 @@ class RepoPresenter(
             RepoItem(
                 repo = repo,
                 metadata = if (repo == CREATE_REPO_ITEM) null else metadataByUrl[repo],
-                isEnabled = repo == CREATE_REPO_ITEM || repo !in disabled,
+                repoEnabled = repo == CREATE_REPO_ITEM || repo !in disabled,
             )
         }
     }
