@@ -153,7 +153,6 @@ abstract class PagerViewer(
 
             override fun onPageScrollStateChanged(state: Int) {
                 isIdle = state == ViewPager.SCROLL_STATE_IDLE
-                pager.onPagerScrollStateChanged(state)
                 if (!hasMoved) {
                     hasMoved = !isIdle
                 }

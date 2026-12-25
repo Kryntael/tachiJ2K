@@ -32,16 +32,10 @@ abstract class E2EBottomSheetDialog<VB : ViewBinding>(
         val contentView = binding.root
         if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
             (contentView.parent as? ViewGroup)?.let { sheetParent ->
-                sheetParent.background =
-                    eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
-                        context = activity,
-                        cornerRadiusDp = 0f,
-                        topLeftDp = 28f,
-                        topRightDp = 28f,
-                        fillAlpha = 216,
-                        strokeAlpha = 50,
-                    )
-                sheetParent.clipToOutline = true
+                eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(sheetParent)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                window?.setBackgroundBlurRadius(28)
             }
         }
 

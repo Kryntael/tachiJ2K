@@ -419,21 +419,33 @@ open class LibraryController(
         val bottomBar = if (!isSubClass) activityBinding?.bottomNav else null
         val systemInsets = view?.rootWindowInsetsCompat?.getInsets(systemBars())
         val bottomSheet = binding.filterBottomSheet.filterBottomSheet
+        val useGlass = eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()
         if (bottomBar != null) {
+            val dockBottomMargin = (bottomBar.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+            val dockTopOffset = (bottomBar.height + dockBottomMargin).toFloat()
+            val pad = bottomBar.translationY - dockTopOffset
+            val padding = max((-pad).toInt(), systemInsets?.bottom ?: 0)
             bottomSheet.translationY =
                 if (bottomSheet.sheetBehavior.isHidden()) {
-                    bottomBar.translationY - bottomBar.height
+                    if (useGlass) {
+                        // Push fully off-screen below the floating dock so collapsed content never bleeds behind bottomNav.
+                        (bottomBar.height + dockBottomMargin + 16.dpToPx).toFloat()
+                    } else {
+                        pad
+                    }
+                } else if (useGlass) {
+                    // Keep the visible filter sheet sitting cleanly above the floating dock pill.
+                    -(dockTopOffset - bottomBar.translationY + 8.dpToPx).coerceAtLeast(0f)
                 } else {
                     0f
                 }
-            val pad = bottomBar.translationY - bottomBar.height
-            val padding = max((-pad).toInt(), systemInsets?.bottom ?: 0)
-            bottomSheet.updatePaddingRelative(bottom = padding)
+            val effectiveBottomPad = if (useGlass && !bottomSheet.sheetBehavior.isHidden()) 14.dpToPx else padding
+            bottomSheet.updatePaddingRelative(bottom = effectiveBottomPad)
 
-            bottomSheet.sheetBehavior?.peekHeight = 60.dpToPx + padding
+            bottomSheet.sheetBehavior?.peekHeight = 60.dpToPx + effectiveBottomPad
             updateHopperY()
             binding.fastScroller.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = -pad.toInt()
+                bottomMargin = max((-pad).toInt(), dockTopOffset.toInt())
             }
         } else {
             bottomSheet.updatePaddingRelative(bottom = systemInsets?.bottom ?: 0)
@@ -890,7 +902,33 @@ open class LibraryController(
         hopperGravity = gravityPref
 
         val gestureDetector = GestureDetector(binding.root.context, LibraryGestureDetector(this))
+        val useGlass = eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()
+        if (useGlass) {
+            binding.libraryLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            binding.headerCard.background = null
+            binding.headerTitle.backgroundTintList = null
+            binding.headerTitle.background =
+                eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
+                    context = binding.root.context,
+                    cornerRadiusDp = 99f,
+                )
+            binding.headerTitle.clipToOutline = true
+            binding.jumperCategoryText.backgroundTintList = null
+            binding.jumperCategoryText.background =
+                eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
+                    context = binding.root.context,
+                    cornerRadiusDp = 16f,
+                )
+            binding.jumperCategoryText.clipToOutline = true
+        }
         with(binding.roundedCategoryHopper) {
+            eu.kanade.tachiyomi.util.system.Glassmorphism.styleJumperPill(
+                root,
+                categoryHopperLayout,
+                upCategory,
+                categoryButton,
+                downCategory,
+            )
             listOf(categoryHopperLayout, upCategory, downCategory, categoryButton).forEach {
                 it.setOnTouchListener { _, event ->
                     if (event?.action == MotionEvent.ACTION_DOWN) {

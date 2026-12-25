@@ -408,6 +408,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         binding = MainActivityBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+            binding.mainContent.background = eu.kanade.tachiyomi.util.system.Glassmorphism.createAmbientBackdrop(this)
+        }
 
         binding.toolbar.overflowIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         if (isTablet()) {
@@ -532,7 +535,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(
                 binding.cardView,
                 cornerRadiusDp = 28f,
-                elevationDp = 3f,
+                fillAlpha = 216,
+                strokeAlpha = 96,
+                elevationDp = 4f,
             )
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleIconButton(binding.toolbarFilterButton)
             binding.bottomView?.isVisible =

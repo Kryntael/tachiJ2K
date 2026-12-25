@@ -140,11 +140,11 @@ jobs:
             > **Pre-release / Beta:** This app is in active alpha/beta development. Always keep a backup before updating.
 
             ### What's New
-            - **Google Play Books-style Page-Curl Animation:** Realistic 3D curved paper curl with dynamic grab-point tilt, mirrored back-of-page sheen, cylinder crest highlight, and dual ambient cast shadows (supports L2R, R2L, and vertical paged modes; configurable in *Reader Settings → Page turn animation*)
-            - **Revamped Glassmorphism UI + Global Toggle:** Frosted translucent surfaces, floating glass bottom navigation pill, glass side rail, frosted search card, rounded glass bottom sheets/dialogs/overflow menu, and frosted reader bars — toggleable globally under *Settings → Appearance → Glassmorphism UI*
+            - **Page-Curl Animation Fix (Zero-Copy Hardware Rendering):** Rewrote `PageCurlRenderer` and `Pager` to draw live child views directly onto the hardware Canvas via `drawChild` instead of software bitmap snapshotting (which failed silently on `SubsamplingScaleImageView` GPU tiles). Supports interactive finger-drag + tap/key curls in L2R, R2L, and vertical paged modes
+            - **Comprehensive Liquid Glass UI Overhaul:** Layered frosted glass surfaces with diagonal specular rim borders, upper glossy sheen bands, and ambient dual-radial backdrop glow visible even on pure `#000000` AMOLED — applied consistently across bottom dock, side rail, search bar, library category headers, floating category jumper pill, filter sheet & chip pills, download/extension sheets, dialogs, overflow menu, reader bars, and main tabs (toggleable via *Settings → Appearance → Glassmorphism UI*)
+            - **Layout & Overlap Fixes:** Fixed Library filter sheet overlapping the floating glass bottom navigation dock, cleared XML background tints that flattened glass pills, balanced category header spacing, and made main tabs reveal the ambient glass backdrop
             - **Classic Icon Restored + App Icon Switcher:** Original TachiyomiJ2K icon restored as default, plus selectable *Aurora Cyan*, *Sakura Crimson*, and *Obsidian Dark* icons under *Settings → Appearance → App icon*
             - **Pre-release / Beta status:** Marked as Alpha / Pre-release in *About* and GitHub Releases
-            - Plus all previous features: resumable HTTP `Range` page downloads, configurable download cache refresh interval, opt-in auto 2-way tracker progress sync, enable/disable extension stores, and Android native App info shortcut
 
             ---
 

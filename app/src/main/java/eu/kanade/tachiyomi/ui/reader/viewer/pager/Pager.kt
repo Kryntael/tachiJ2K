@@ -14,15 +14,14 @@ import android.view.View
 import android.view.animation.PathInterpolator
 import androidx.core.view.children
 import androidx.viewpager.widget.DirectionalViewPager
+import androidx.viewpager.widget.ViewPager
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
 import kotlin.math.abs
 
 /**
- * Pager implementation that listens for tap and long tap, allows temporarily disabling touch
- * events for zoomable child views, and renders a Google Play Books-style 3D page-curl effect
- * during horizontal or vertical page turns when [pageTurnAnimation] is set to
- * [PreferencesHelper.PAGE_TURN_CURL].
+ * Pager implementation with tap/long-tap handling and a hardware-accelerated, zero-copy
+ * Google Play Books-style 3D page-curl effect for both drag gestures and tap/key page turns.
  */
 open class Pager(
     context: Context,
@@ -51,9 +50,8 @@ open class Pager(
                 field = value
                 if (value != PreferencesHelper.PAGE_TURN_CURL) {
                     cancelCurlAnimator()
-                    curlRenderer.clear()
-                    invalidate()
                 }
+                invalidate()
             }
         }
 
@@ -65,14 +63,46 @@ open class Pager(
     private val curlRenderer = PageCurlRenderer()
     private var lastTouchYNorm = 0.58f
     private var lastTouchXNorm = 0.58f
-    private var dragCurlActive = false
+
+    // Track exact live scroll fraction from ViewPager directly instead of fragile scrollX % width.
+    private var activeScrollOffset = 0f
+    private var isScrollIdle = true
 
     private var curlAnimator: ValueAnimator? = null
     private var manualCurlActive = false
     private var manualCurlProgress = 0f
     private var manualCurlFromEnd = true
     private var manualCurlTarget = -1
-    private var isScrollIdle = true
+    private var manualFrontView: View? = null
+    private var manualBackView: View? = null
+
+    private val internalScrollListener =
+        object : ViewPager.OnPageChangeListener {
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int,
+            ) {
+                activeScrollOffset = positionOffset
+                if (pageTurnAnimation == PreferencesHelper.PAGE_TURN_CURL && positionOffset > 0f && positionOffset < 1f) {
+                    invalidate()
+                }
+            }
+
+            override fun onPageSelected(position: Int) = Unit
+
+            override fun onPageScrollStateChanged(state: Int) {
+                isScrollIdle = state == SCROLL_STATE_IDLE
+                if (isScrollIdle) {
+                    activeScrollOffset = 0f
+                    invalidate()
+                }
+            }
+        }
+
+    init {
+        addOnPageChangeListener(internalScrollListener)
+    }
 
     override fun onRestoreInstanceState(state: Parcelable?) {
         isRestoring = true
@@ -123,7 +153,8 @@ open class Pager(
             }
         }
         if (manualCurlActive && ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            cancelCurlAnimator()
+            // Complete pending tap turn cleanly before handling a new drag/tap.
+            finishCurlImmediately()
         }
         val handled = super.dispatchTouchEvent(ev)
         if (isGestureDetectorEnabled) {
@@ -132,19 +163,9 @@ open class Pager(
         return handled
     }
 
-    fun onPagerScrollStateChanged(state: Int) {
-        isScrollIdle = state == SCROLL_STATE_IDLE
-        if (isScrollIdle && !manualCurlActive) {
-            dragCurlActive = false
-            curlRenderer.clear()
-            invalidate()
-        }
-    }
-
     /**
      * Animates a programmatic page turn (tap, key, gamepad) using the Google Play Books-style
-     * page-curl effect when enabled and child views are available. Falls back gracefully to
-     * standard [setCurrentItem] otherwise.
+     * zero-copy page-curl effect when enabled and adjacent child views are laid out.
      */
     fun turnToItemWithCurl(
         targetItem: Int,
@@ -155,7 +176,12 @@ open class Pager(
             setCurrentItem(targetItem, animated)
             return
         }
-        if (!animated || pageTurnAnimation == PreferencesHelper.PAGE_TURN_NONE) {
+        if (pageTurnAnimation == PreferencesHelper.PAGE_TURN_NONE) {
+            cancelCurlAnimator()
+            setCurrentItem(targetItem, false)
+            return
+        }
+        if (!animated && pageTurnAnimation != PreferencesHelper.PAGE_TURN_CURL) {
             cancelCurlAnimator()
             setCurrentItem(targetItem, false)
             return
@@ -165,20 +191,21 @@ open class Pager(
             return
         }
 
-        val currentView = findChildForOffset(0)
+        // Complete any previous curl before starting a rapid consecutive turn.
+        if (manualCurlActive) {
+            finishCurlImmediately()
+        }
+
+        val currentView = findChildForViewportOffset(0)
         val direction = if (targetItem > currentItem) 1 else -1
-        val targetView = findChildForOffset(direction)
-        if (currentView == null || targetView == null) {
+        val targetView = findChildForViewportOffset(direction)
+        if (currentView == null || targetView == null || currentView === targetView) {
             setCurrentItem(targetItem, true)
             return
         }
 
-        cancelCurlAnimator()
-        if (!curlRenderer.captureIfNeeded(currentView, targetView, width, height)) {
-            setCurrentItem(targetItem, true)
-            return
-        }
-
+        manualFrontView = currentView
+        manualBackView = targetView
         manualCurlActive = true
         manualCurlProgress = 0f
         manualCurlTarget = targetItem
@@ -186,7 +213,7 @@ open class Pager(
 
         curlAnimator =
             ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 420L
+                duration = 380L
                 interpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
                 addUpdateListener { anim ->
                     manualCurlProgress = anim.animatedValue as Float
@@ -204,7 +231,9 @@ open class Pager(
                             val target = manualCurlTarget
                             manualCurlActive = false
                             manualCurlTarget = -1
-                            curlRenderer.clear()
+                            manualFrontView = null
+                            manualBackView = null
+                            curlAnimator = null
                             if (!cancelled && target >= 0) {
                                 setCurrentItem(target, false)
                             }
@@ -216,33 +245,69 @@ open class Pager(
             }
     }
 
+    private fun finishCurlImmediately() {
+        val target = manualCurlTarget
+        val anim = curlAnimator
+        curlAnimator = null
+        manualCurlActive = false
+        manualCurlTarget = -1
+        manualFrontView = null
+        manualBackView = null
+        anim?.cancel()
+        if (target >= 0) {
+            setCurrentItem(target, false)
+        }
+        invalidate()
+    }
+
     private fun cancelCurlAnimator() {
         curlAnimator?.cancel()
         curlAnimator = null
         manualCurlActive = false
         manualCurlTarget = -1
+        manualFrontView = null
+        manualBackView = null
     }
 
-    private fun findChildForOffset(offsetFromCurrent: Int): View? {
+    private fun findChildForViewportOffset(offsetFromCurrent: Int): View? {
         if (width <= 0 || height <= 0) return null
-        val targetCoord =
+        val center =
             if (isHorizontal) {
-                scrollX + offsetFromCurrent * width
+                scrollX + width * 0.5f + offsetFromCurrent * width
             } else {
-                scrollY + offsetFromCurrent * height
+                scrollY + height * 0.5f + offsetFromCurrent * height
             }
         var bestView: View? = null
-        var bestDist = Int.MAX_VALUE
+        var bestDist = Float.MAX_VALUE
         for (child in children) {
-            val childCoord = if (isHorizontal) child.left else child.top
-            val dist = abs(childCoord - targetCoord)
+            val childCenter =
+                if (isHorizontal) {
+                    (child.left + child.right) * 0.5f
+                } else {
+                    (child.top + child.bottom) * 0.5f
+                }
+            val dist = abs(childCenter - center)
             if (dist < bestDist) {
                 bestDist = dist
                 bestView = child
             }
         }
-        val tolerance = (if (isHorizontal) width else height) / 2
-        return if (bestDist <= tolerance) bestView else null
+        val maxDist = (if (isHorizontal) width else height) * 0.75f
+        return if (bestDist <= maxDist) bestView else null
+    }
+
+    /**
+     * Draws a child view aligned to `(0, 0)` of the viewport (regardless of its ViewPager offset).
+     */
+    private fun drawAlignedPage(
+        canvas: Canvas,
+        pageView: View,
+        drawingTime: Long,
+    ) {
+        val saved = canvas.save()
+        canvas.translate(-pageView.left.toFloat(), -pageView.top.toFloat())
+        drawChild(canvas, pageView, drawingTime)
+        canvas.restoreToCount(saved)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
@@ -251,11 +316,15 @@ open class Pager(
             return
         }
 
-        // Programmatic tap/key curl animation overlay.
-        if (manualCurlActive) {
-            super.dispatchDraw(canvas)
+        val frameTime = drawingTime
+
+        // 1. Programmatic tap/key curl animation.
+        val mFront = manualFrontView
+        val mBack = manualBackView
+        if (manualCurlActive && mFront != null && mBack != null) {
             val saved = canvas.save()
             canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+            val drawFn: (Canvas, View) -> Unit = { c, v -> drawAlignedPage(c, v, frameTime) }
             if (isHorizontal) {
                 curlRenderer.drawHorizontalCurl(
                     canvas = canvas,
@@ -265,6 +334,9 @@ open class Pager(
                     curlFromRight = manualCurlFromEnd,
                     touchYNorm = lastTouchYNorm,
                     paperBackColor = paperBackColor,
+                    frontView = mFront,
+                    backView = mBack,
+                    drawPage = drawFn,
                 )
             } else {
                 curlRenderer.drawVerticalCurl(
@@ -275,33 +347,33 @@ open class Pager(
                     curlFromBottom = manualCurlFromEnd,
                     touchXNorm = lastTouchXNorm,
                     paperBackColor = paperBackColor,
+                    frontView = mFront,
+                    backView = mBack,
+                    drawPage = drawFn,
                 )
             }
             canvas.restoreToCount(saved)
             return
         }
 
-        // Interactive finger-drag curl synced directly with DirectionalViewPager's scroll offset.
+        // 2. Interactive finger-drag curl synced directly with ViewPager's scroll offset.
         val pageSize = if (isHorizontal) width else height
         val scroll = if (isHorizontal) scrollX else scrollY
-        val remainder = scroll % pageSize
-        val isBetweenPages = !isScrollIdle && remainder != 0 && childCount >= 2
+        val isBetweenPages =
+            (!isScrollIdle || (activeScrollOffset > 0.002f && activeScrollOffset < 0.998f)) &&
+                childCount >= 2
 
-        if (isBetweenPages) {
-            val firstIdx = scroll / pageSize
-            val firstCoord = firstIdx * pageSize
-            val firstView = findNearestChildToCoord(firstCoord)
-            val secondView = findNearestChildToCoord(firstCoord + pageSize)
-            val fraction = ((scroll - firstCoord).toFloat() / pageSize.toFloat()).coerceIn(0f, 1f)
+        if (isBetweenPages && pageSize > 0) {
+            val pair = findAdjacentVisibleChildren(scroll, pageSize)
+            if (pair != null) {
+                val (firstView, secondView, fraction) = pair
+                if (fraction > 0.002f && fraction < 0.998f) {
+                    val frontView = if (isRtlPager) secondView else firstView
+                    val backView = if (isRtlPager) firstView else secondView
+                    val progress = if (isRtlPager) 1f - fraction else fraction
+                    val curlFromEnd = !isRtlPager
+                    val drawFn: (Canvas, View) -> Unit = { c, v -> drawAlignedPage(c, v, frameTime) }
 
-            if (firstView != null && secondView != null && firstView !== secondView && fraction > 0.002f && fraction < 0.998f) {
-                val frontView = if (isRtlPager) secondView else firstView
-                val backView = if (isRtlPager) firstView else secondView
-                val progress = if (isRtlPager) 1f - fraction else fraction
-                val curlFromEnd = !isRtlPager
-
-                if (curlRenderer.captureIfNeeded(frontView, backView, width, height)) {
-                    dragCurlActive = true
                     val saved = canvas.save()
                     canvas.translate(scrollX.toFloat(), scrollY.toFloat())
                     if (isHorizontal) {
@@ -313,6 +385,9 @@ open class Pager(
                             curlFromRight = curlFromEnd,
                             touchYNorm = lastTouchYNorm,
                             paperBackColor = paperBackColor,
+                            frontView = frontView,
+                            backView = backView,
+                            drawPage = drawFn,
                         )
                     } else {
                         curlRenderer.drawVerticalCurl(
@@ -323,38 +398,55 @@ open class Pager(
                             curlFromBottom = curlFromEnd,
                             touchXNorm = lastTouchXNorm,
                             paperBackColor = paperBackColor,
+                            frontView = frontView,
+                            backView = backView,
+                            drawPage = drawFn,
                         )
                     }
                     canvas.restoreToCount(saved)
                     return
                 }
             }
-        } else if (dragCurlActive && isScrollIdle) {
-            dragCurlActive = false
-            curlRenderer.clear()
         }
 
         super.dispatchDraw(canvas)
     }
 
-    private fun findNearestChildToCoord(coord: Int): View? {
-        var best: View? = null
-        var bestDist = Int.MAX_VALUE
+    /**
+     * Finds the two adjacent laid-out child views straddling the current viewport scroll position,
+     * along with the exact normalized scroll fraction `[0f, 1f]` between them.
+     * Works regardless of ViewPager page margins or non-zero initial scroll offsets.
+     */
+    private fun findAdjacentVisibleChildren(
+        scroll: Int,
+        pageSize: Int,
+    ): Triple<View, View, Float>? {
+        var leftView: View? = null
+        var leftCoord = Int.MIN_VALUE
+        var rightView: View? = null
+        var rightCoord = Int.MAX_VALUE
+
         for (child in children) {
             val c = if (isHorizontal) child.left else child.top
-            val d = abs(c - coord)
-            if (d < bestDist) {
-                bestDist = d
-                best = child
+            if (c <= scroll && c > leftCoord) {
+                leftCoord = c
+                leftView = child
+            }
+            if (c > scroll && c < rightCoord) {
+                rightCoord = c
+                rightView = child
             }
         }
-        val tolerance = (if (isHorizontal) width else height) / 2
-        return if (bestDist <= tolerance) best else null
+
+        if (leftView == null || rightView == null || leftView === rightView) return null
+        val span = (rightCoord - leftCoord).coerceAtLeast(1)
+        if (span > pageSize * 1.5f) return null
+        val fraction = ((scroll - leftCoord).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+        return Triple(leftView, rightView, fraction)
     }
 
     override fun onDetachedFromWindow() {
         cancelCurlAnimator()
-        curlRenderer.clear()
         super.onDetachedFromWindow()
     }
 

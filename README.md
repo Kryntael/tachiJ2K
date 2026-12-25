@@ -1,6 +1,6 @@
 # ![app icon](./.github/readme-images/app-icon.png) TachiJ2K
 
-![Status](https://img.shields.io/badge/status-alpha%20%2F%20beta%20pre--release-orange?style=flat-square) ![Version](https://img.shields.io/badge/version-1.8.2--beta.1-blue?style=flat-square)
+![Status](https://img.shields.io/badge/status-alpha%20%2F%20beta%20pre--release-orange?style=flat-square) ![Version](https://img.shields.io/badge/version-1.8.2--beta.2-blue?style=flat-square)
 
 **TachiJ2K** is a **personal-use** free and open source manga reader for Android 8.0 (API 26) and above. It is a personal fork of the original [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K) (originally based on Tachiyomi, now continued as [Mihon](https://mihon.app)), customized with Komikku-inspired and other quality-of-life features that I like to use.
 

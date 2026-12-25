@@ -158,18 +158,25 @@ class LibraryHeaderHolder(
             } else {
                 false
             }
+        val useGlass = eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()
+        eu.kanade.tachiyomi.util.system.Glassmorphism.styleCategoryHeader(
+            container = binding.mainHeaderLayout,
+            contentLayout = binding.categoryHeaderLayout,
+        )
         val shorterMargin = adapter.headerItems.firstOrNull() == item
         binding.categoryTitle.updateLayoutParams<ConstraintLayout.LayoutParams> {
             topMargin =
                 (
                     when {
+                        useGlass -> 10
                         shorterMargin -> 2
                         previousIsCollapsed -> 5
                         else -> 32
                     }
                 ).dpToPx
+            bottomMargin = (if (useGlass) 10 else 6).dpToPx
         }
-        binding.rearView.updatePadding(top = binding.categoryTitle.marginTop - 6)
+        binding.rearView.updatePadding(top = if (useGlass) 4.dpToPx else binding.categoryTitle.marginTop - 6)
         val category = item.category
 
         val isFilteredList =

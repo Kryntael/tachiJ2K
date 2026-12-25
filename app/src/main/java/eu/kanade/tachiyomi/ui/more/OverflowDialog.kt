@@ -37,11 +37,14 @@ class OverflowDialog(
         if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(
                 binding.overflowCardView,
-                cornerRadiusDp = 24f,
-                fillAlpha = 212,
-                strokeAlpha = 52,
-                elevationDp = 10f,
+                cornerRadiusDp = 26f,
+                fillAlpha = 228,
+                strokeAlpha = 82,
+                elevationDp = 12f,
             )
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                window?.setBackgroundBlurRadius(28)
+            }
         } else {
             binding.overflowCardView.backgroundTintList =
                 ColorStateList.valueOf(

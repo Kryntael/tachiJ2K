@@ -4,12 +4,14 @@ import android.content.Context
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.annotation.StringRes
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -116,6 +118,27 @@ class FilterBottomSheet
         }
 
         fun onCreate(controller: LibraryController) {
+            if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+                background =
+                    eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
+                        context = context,
+                        cornerRadiusDp = 26f,
+                        fillAlpha = 232,
+                        strokeAlpha = 92,
+                    )
+                elevation = 12f.dpToPx
+                clipToOutline = true
+                updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = 10.dpToPx
+                    marginEnd = 10.dpToPx
+                }
+            } else {
+                eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(this)
+            }
+            eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassPill(binding.filterButton)
+            listOf(binding.groupBy, binding.expandCategories, binding.viewOptions).forEach { btn ->
+                eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassButton(btn, cornerRadiusDp = 16f)
+            }
             clearButton = binding.clearFiltersButton
             binding.filterLayout.removeView(clearButton)
             fullFilterButton = binding.filterButton
