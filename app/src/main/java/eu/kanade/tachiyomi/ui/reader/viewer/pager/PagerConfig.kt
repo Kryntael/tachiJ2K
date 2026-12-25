@@ -27,6 +27,11 @@ class PagerConfig(
     var usePageTransitions = false
         private set
 
+    var pageTurnAnimation = PreferencesHelper.PAGE_TURN_CURL
+        private set
+
+    var pageTurnAnimationChangedListener: ((Int) -> Unit)? = null
+
     var imageScaleType = 1
         private set
 
@@ -72,6 +77,13 @@ class PagerConfig(
 
     init {
         preferences.pageTransitions().register({ usePageTransitions = it })
+
+        preferences
+            .pageTurnAnimation()
+            .register(
+                { pageTurnAnimation = it },
+                { pageTurnAnimationChangedListener?.invoke(it) },
+            )
 
         preferences.fullscreen().register({ isFullscreen = it })
 

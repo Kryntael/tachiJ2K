@@ -113,6 +113,14 @@
             android:text="@string/animate_page_transitions"
             android:textColor="?attr/colorOnBackground" />
 
+        <eu.kanade.tachiyomi.widget.MaterialSpinnerView
+            android:id="@+id/page_turn_animation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/reader_settings_spacing"
+            app:title="@string/page_turn_animation"
+            android:entries="@array/page_turn_animations" />
+
         <!-- Webtoon Prefs -->
         <eu.kanade.tachiyomi.widget.MaterialSpinnerView
             android:id="@+id/webtoon_nav"

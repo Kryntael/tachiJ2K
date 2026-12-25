@@ -122,6 +122,12 @@ jobs:
           sha=`sha256sum "tachij2k-x86_64-${VERSION_TAG}${DST_SUFFIX}.apk" | awk '{ print $1 }'`
           echo "APK_X86_64_SHA=$sha" >> $GITHUB_ENV
 
+          if echo "$VERSION_TAG" | grep -Eqi '(alpha|beta|rc)'; then
+            echo "IS_PRERELEASE=true" >> $GITHUB_ENV
+          else
+            echo "IS_PRERELEASE=false" >> $GITHUB_ENV
+          fi
+
       - name: Create Release
         if: env.VERSION_TAG != ''
         uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
@@ -131,13 +137,14 @@ jobs:
           body: |
             ${{ env.SIGNED_NOTE }}
 
+            > **Pre-release / Beta:** This app is in active alpha/beta development. Always keep a backup before updating.
+
             ### What's New
-            - Rebranded to **TachiJ2K** with refreshed app icon and cleaned-up About/README links (Mihon & original TachiyomiJ2K kept)
-            - Resumable page downloads via HTTP `Range` requests
-            - Configurable download storage cache refresh interval (*Settings → Downloads*)
-            - Opt-in auto 2-way tracker progress sync for all logged trackers (*Settings → Tracking*)
-            - Enable/disable toggle for extension stores
-            - Android native **App info** shortcut in *About*
+            - **Google Play Books-style Page-Curl Animation:** Realistic 3D curved paper curl with dynamic grab-point tilt, mirrored back-of-page sheen, cylinder crest highlight, and dual ambient cast shadows (supports L2R, R2L, and vertical paged modes; configurable in *Reader Settings → Page turn animation*)
+            - **Revamped Glassmorphism UI + Global Toggle:** Frosted translucent surfaces, floating glass bottom navigation pill, glass side rail, frosted search card, rounded glass bottom sheets/dialogs/overflow menu, and frosted reader bars — toggleable globally under *Settings → Appearance → Glassmorphism UI*
+            - **Classic Icon Restored + App Icon Switcher:** Original TachiyomiJ2K icon restored as default, plus selectable *Aurora Cyan*, *Sakura Crimson*, and *Obsidian Dark* icons under *Settings → Appearance → App icon*
+            - **Pre-release / Beta status:** Marked as Alpha / Pre-release in *About* and GitHub Releases
+            - Plus all previous features: resumable HTTP `Range` page downloads, configurable download cache refresh interval, opt-in auto 2-way tracker progress sync, enable/disable extension stores, and Android native App info shortcut
 
             ---
 
@@ -152,7 +159,7 @@ jobs:
             | x86_64 | ${{ env.APK_X86_64_SHA }} |
           files: |
             tachij2k-*.apk
-          draft: true
-          prerelease: false
+          draft: false
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

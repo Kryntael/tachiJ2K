@@ -63,6 +63,18 @@ class SettingsReaderController : SettingsController() {
                     titleRes = R.string.animate_page_transitions
                     defaultValue = true
                 }
+                intListPreference(activity) {
+                    bindTo(preferences.pageTurnAnimation())
+                    titleRes = R.string.page_turn_animation
+                    entriesRes =
+                        arrayOf(
+                            R.string.page_turn_none,
+                            R.string.page_turn_slide,
+                            R.string.page_turn_curl,
+                        )
+                    entryRange = 0..2
+                    defaultValue = eu.kanade.tachiyomi.data.preference.PreferencesHelper.PAGE_TURN_CURL
+                }
                 multiSelectListPreferenceMat(activity) {
                     key = Keys.readerBottomButtons
                     titleRes = R.string.display_buttons_bottom_reader

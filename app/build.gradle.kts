@@ -37,7 +37,9 @@ android {
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
         buildConfigField("String", "BUILD_TIME", "\"${getBuildTime()}\"")
         buildConfigField("Boolean", "INCLUDE_UPDATER", "false")
-        buildConfigField("boolean", "BETA", "false")
+        val isPreReleaseVersion =
+            listOf("alpha", "beta", "rc").any { AndroidVersions.versionName.contains(it, ignoreCase = true) }
+        buildConfigField("boolean", "BETA", isPreReleaseVersion.toString())
 
         ndk {
             abiFilters += supportedAbis

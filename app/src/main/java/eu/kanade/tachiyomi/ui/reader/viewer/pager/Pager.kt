@@ -1,21 +1,33 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.Parcelable
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
+import android.view.animation.PathInterpolator
+import androidx.core.view.children
 import androidx.viewpager.widget.DirectionalViewPager
+import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
+import kotlin.math.abs
 
 /**
- * Pager implementation that listens for tap and long tap and allows temporarily disabling touch
- * events in order to work with child views that need to disable touch events on this parent. The
- * pager can also be declared to be vertical by creating it with [isHorizontal] to false.
+ * Pager implementation that listens for tap and long tap, allows temporarily disabling touch
+ * events for zoomable child views, and renders a Google Play Books-style 3D page-curl effect
+ * during horizontal or vertical page turns when [pageTurnAnimation] is set to
+ * [PreferencesHelper.PAGE_TURN_CURL].
  */
 open class Pager(
     context: Context,
-    isHorizontal: Boolean = true,
+    private val isHorizontal: Boolean = true,
+    private val isRtlPager: Boolean = false,
 ) : DirectionalViewPager(context, isHorizontal) {
     /**
      * Tap listener function to execute when a tap is detected.
@@ -28,6 +40,39 @@ open class Pager(
     var longTapListener: ((MotionEvent) -> Boolean)? = null
 
     var isRestoring = false
+
+    /**
+     * Selected animation style: [PreferencesHelper.PAGE_TURN_NONE],
+     * [PreferencesHelper.PAGE_TURN_SLIDE], or [PreferencesHelper.PAGE_TURN_CURL].
+     */
+    var pageTurnAnimation: Int = PreferencesHelper.PAGE_TURN_CURL
+        set(value) {
+            if (field != value) {
+                field = value
+                if (value != PreferencesHelper.PAGE_TURN_CURL) {
+                    cancelCurlAnimator()
+                    curlRenderer.clear()
+                    invalidate()
+                }
+            }
+        }
+
+    /**
+     * Tint color used for the curled reverse side of the paper (synced with reader background).
+     */
+    var paperBackColor: Int = Color.rgb(248, 245, 238)
+
+    private val curlRenderer = PageCurlRenderer()
+    private var lastTouchYNorm = 0.58f
+    private var lastTouchXNorm = 0.58f
+    private var dragCurlActive = false
+
+    private var curlAnimator: ValueAnimator? = null
+    private var manualCurlActive = false
+    private var manualCurlProgress = 0f
+    private var manualCurlFromEnd = true
+    private var manualCurlTarget = -1
+    private var isScrollIdle = true
 
     override fun onRestoreInstanceState(state: Parcelable?) {
         isRestoring = true
@@ -69,11 +114,248 @@ open class Pager(
      * Dispatches a touch event.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (height > 0 && width > 0) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    lastTouchYNorm = (ev.y / height.toFloat()).coerceIn(0.08f, 0.92f)
+                    lastTouchXNorm = (ev.x / width.toFloat()).coerceIn(0.08f, 0.92f)
+                }
+            }
+        }
+        if (manualCurlActive && ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            cancelCurlAnimator()
+        }
         val handled = super.dispatchTouchEvent(ev)
         if (isGestureDetectorEnabled) {
             gestureDetector.onTouchEvent(ev)
         }
         return handled
+    }
+
+    fun onPagerScrollStateChanged(state: Int) {
+        isScrollIdle = state == SCROLL_STATE_IDLE
+        if (isScrollIdle && !manualCurlActive) {
+            dragCurlActive = false
+            curlRenderer.clear()
+            invalidate()
+        }
+    }
+
+    /**
+     * Animates a programmatic page turn (tap, key, gamepad) using the Google Play Books-style
+     * page-curl effect when enabled and child views are available. Falls back gracefully to
+     * standard [setCurrentItem] otherwise.
+     */
+    fun turnToItemWithCurl(
+        targetItem: Int,
+        animated: Boolean,
+    ) {
+        val count = adapter?.count ?: 0
+        if (targetItem !in 0 until count || targetItem == currentItem) {
+            setCurrentItem(targetItem, animated)
+            return
+        }
+        if (!animated || pageTurnAnimation == PreferencesHelper.PAGE_TURN_NONE) {
+            cancelCurlAnimator()
+            setCurrentItem(targetItem, false)
+            return
+        }
+        if (pageTurnAnimation != PreferencesHelper.PAGE_TURN_CURL || abs(targetItem - currentItem) != 1 || width <= 0 || height <= 0) {
+            setCurrentItem(targetItem, true)
+            return
+        }
+
+        val currentView = findChildForOffset(0)
+        val direction = if (targetItem > currentItem) 1 else -1
+        val targetView = findChildForOffset(direction)
+        if (currentView == null || targetView == null) {
+            setCurrentItem(targetItem, true)
+            return
+        }
+
+        cancelCurlAnimator()
+        if (!curlRenderer.captureIfNeeded(currentView, targetView, width, height)) {
+            setCurrentItem(targetItem, true)
+            return
+        }
+
+        manualCurlActive = true
+        manualCurlProgress = 0f
+        manualCurlTarget = targetItem
+        manualCurlFromEnd = targetItem > currentItem
+
+        curlAnimator =
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 420L
+                interpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+                addUpdateListener { anim ->
+                    manualCurlProgress = anim.animatedValue as Float
+                    invalidate()
+                }
+                addListener(
+                    object : AnimatorListenerAdapter() {
+                        private var cancelled = false
+
+                        override fun onAnimationCancel(animation: Animator) {
+                            cancelled = true
+                        }
+
+                        override fun onAnimationEnd(animation: Animator) {
+                            val target = manualCurlTarget
+                            manualCurlActive = false
+                            manualCurlTarget = -1
+                            curlRenderer.clear()
+                            if (!cancelled && target >= 0) {
+                                setCurrentItem(target, false)
+                            }
+                            invalidate()
+                        }
+                    },
+                )
+                start()
+            }
+    }
+
+    private fun cancelCurlAnimator() {
+        curlAnimator?.cancel()
+        curlAnimator = null
+        manualCurlActive = false
+        manualCurlTarget = -1
+    }
+
+    private fun findChildForOffset(offsetFromCurrent: Int): View? {
+        if (width <= 0 || height <= 0) return null
+        val targetCoord =
+            if (isHorizontal) {
+                scrollX + offsetFromCurrent * width
+            } else {
+                scrollY + offsetFromCurrent * height
+            }
+        var bestView: View? = null
+        var bestDist = Int.MAX_VALUE
+        for (child in children) {
+            val childCoord = if (isHorizontal) child.left else child.top
+            val dist = abs(childCoord - targetCoord)
+            if (dist < bestDist) {
+                bestDist = dist
+                bestView = child
+            }
+        }
+        val tolerance = (if (isHorizontal) width else height) / 2
+        return if (bestDist <= tolerance) bestView else null
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        if (pageTurnAnimation != PreferencesHelper.PAGE_TURN_CURL || width <= 0 || height <= 0) {
+            super.dispatchDraw(canvas)
+            return
+        }
+
+        // Programmatic tap/key curl animation overlay.
+        if (manualCurlActive) {
+            super.dispatchDraw(canvas)
+            val saved = canvas.save()
+            canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+            if (isHorizontal) {
+                curlRenderer.drawHorizontalCurl(
+                    canvas = canvas,
+                    width = width,
+                    height = height,
+                    progress = manualCurlProgress,
+                    curlFromRight = manualCurlFromEnd,
+                    touchYNorm = lastTouchYNorm,
+                    paperBackColor = paperBackColor,
+                )
+            } else {
+                curlRenderer.drawVerticalCurl(
+                    canvas = canvas,
+                    width = width,
+                    height = height,
+                    progress = manualCurlProgress,
+                    curlFromBottom = manualCurlFromEnd,
+                    touchXNorm = lastTouchXNorm,
+                    paperBackColor = paperBackColor,
+                )
+            }
+            canvas.restoreToCount(saved)
+            return
+        }
+
+        // Interactive finger-drag curl synced directly with DirectionalViewPager's scroll offset.
+        val pageSize = if (isHorizontal) width else height
+        val scroll = if (isHorizontal) scrollX else scrollY
+        val remainder = scroll % pageSize
+        val isBetweenPages = !isScrollIdle && remainder != 0 && childCount >= 2
+
+        if (isBetweenPages) {
+            val firstIdx = scroll / pageSize
+            val firstCoord = firstIdx * pageSize
+            val firstView = findNearestChildToCoord(firstCoord)
+            val secondView = findNearestChildToCoord(firstCoord + pageSize)
+            val fraction = ((scroll - firstCoord).toFloat() / pageSize.toFloat()).coerceIn(0f, 1f)
+
+            if (firstView != null && secondView != null && firstView !== secondView && fraction > 0.002f && fraction < 0.998f) {
+                val frontView = if (isRtlPager) secondView else firstView
+                val backView = if (isRtlPager) firstView else secondView
+                val progress = if (isRtlPager) 1f - fraction else fraction
+                val curlFromEnd = !isRtlPager
+
+                if (curlRenderer.captureIfNeeded(frontView, backView, width, height)) {
+                    dragCurlActive = true
+                    val saved = canvas.save()
+                    canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+                    if (isHorizontal) {
+                        curlRenderer.drawHorizontalCurl(
+                            canvas = canvas,
+                            width = width,
+                            height = height,
+                            progress = progress,
+                            curlFromRight = curlFromEnd,
+                            touchYNorm = lastTouchYNorm,
+                            paperBackColor = paperBackColor,
+                        )
+                    } else {
+                        curlRenderer.drawVerticalCurl(
+                            canvas = canvas,
+                            width = width,
+                            height = height,
+                            progress = progress,
+                            curlFromBottom = curlFromEnd,
+                            touchXNorm = lastTouchXNorm,
+                            paperBackColor = paperBackColor,
+                        )
+                    }
+                    canvas.restoreToCount(saved)
+                    return
+                }
+            }
+        } else if (dragCurlActive && isScrollIdle) {
+            dragCurlActive = false
+            curlRenderer.clear()
+        }
+
+        super.dispatchDraw(canvas)
+    }
+
+    private fun findNearestChildToCoord(coord: Int): View? {
+        var best: View? = null
+        var bestDist = Int.MAX_VALUE
+        for (child in children) {
+            val c = if (isHorizontal) child.left else child.top
+            val d = abs(c - coord)
+            if (d < bestDist) {
+                bestDist = d
+                best = child
+            }
+        }
+        val tolerance = (if (isHorizontal) width else height) / 2
+        return if (bestDist <= tolerance) best else null
+    }
+
+    override fun onDetachedFromWindow() {
+        cancelCurlAnimator()
+        curlRenderer.clear()
+        super.onDetachedFromWindow()
     }
 
     /**

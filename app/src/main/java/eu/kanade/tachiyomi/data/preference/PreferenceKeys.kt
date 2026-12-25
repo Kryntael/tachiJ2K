@@ -272,4 +272,10 @@ object PreferenceKeys {
     const val autoSyncProgressFromTrackers = "auto_sync_progress_from_trackers"
 
     const val disabledExtensionRepos = "disabled_extension_repos"
+
+    const val appIcon = "app_icon"
+
+    const val glassmorphismEnabled = "glassmorphism_enabled"
+
+    const val pageTurnAnimation = "page_turn_animation"
 }

@@ -23,7 +23,7 @@ class R2LPagerViewer(
     /**
      * Creates a new right to left pager.
      */
-    override fun createPager(): Pager = Pager(activity)
+    override fun createPager(): Pager = Pager(activity, isRtlPager = true)
 
     /**
      * Moves to the next page. On a R2L pager the next page is the one at the left.

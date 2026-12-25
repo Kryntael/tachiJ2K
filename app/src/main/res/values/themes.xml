@@ -370,4 +370,30 @@
         <item name="windowActionBar">true</item>
         <item name="windowNoTitle">false</item>
     </style>
+
+    <!--=========================-->
+    <!-- Glassmorphism UI Overlay -->
+    <!--=========================-->
+    <style name="ShapeAppearance.Tachiyomi.Glass.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Glass.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">18dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Glass.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Glass" parent="">
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Tachiyomi.Glass.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Tachiyomi.Glass.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Tachiyomi.Glass.Large</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Tachiyomi.Glass.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Glass.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Tachiyomi.Glass.Large</item>
+    </style>
 </resources>

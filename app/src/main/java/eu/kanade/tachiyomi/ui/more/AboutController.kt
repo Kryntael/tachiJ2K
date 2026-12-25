@@ -95,7 +95,9 @@ class AboutController : SettingsController() {
                 titleRes = R.string.version
                 summary =
                     if (BuildConfig.DEBUG) {
-                        "r" + BuildConfig.COMMIT_COUNT
+                        "r${BuildConfig.COMMIT_COUNT} (${context.getString(R.string.prerelease_alpha_label)})"
+                    } else if (BuildConfig.BETA) {
+                        "${BuildConfig.VERSION_NAME} (${context.getString(R.string.prerelease_alpha_label)})"
                     } else {
                         BuildConfig.VERSION_NAME
                     }

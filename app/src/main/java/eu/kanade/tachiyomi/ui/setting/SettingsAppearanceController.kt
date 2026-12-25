@@ -88,6 +88,69 @@ class SettingsAppearanceController : SettingsController() {
                         true
                     }
                 }
+
+                switchPreference {
+                    bindTo(preferences.glassmorphismEnabled())
+                    titleRes = R.string.glassmorphism_ui
+                    summaryRes = R.string.glassmorphism_ui_summary
+
+                    onChange {
+                        (activity as? MainActivity)?.recreateFully() ?: activity?.recreate()
+                        true
+                    }
+                }
+
+                preference {
+                    key = Keys.appIcon
+                    isPersistent = false
+                    titleRes = R.string.app_icon
+                    val current = eu.kanade.tachiyomi.util.system.AppIcon.fromKey(preferences.appIcon().get())
+                    summary = context.getString(current.labelRes)
+                    icon = androidx.core.content.ContextCompat.getDrawable(context, current.previewRes)
+
+                    onClick {
+                        val hostActivity = activity ?: return@onClick
+                        val icons = eu.kanade.tachiyomi.util.system.AppIcon.entries
+                        val labels = icons.map { hostActivity.getString(it.labelRes) }.toTypedArray()
+                        val selectedIndex = icons.indexOf(eu.kanade.tachiyomi.util.system.AppIcon.fromKey(preferences.appIcon().get())).coerceAtLeast(0)
+                        val adapter =
+                            object : android.widget.ArrayAdapter<String>(
+                                hostActivity,
+                                android.R.layout.select_dialog_singlechoice,
+                                labels,
+                            ) {
+                                override fun getView(
+                                    position: Int,
+                                    convertView: android.view.View?,
+                                    parent: android.view.ViewGroup,
+                                ): android.view.View {
+                                    val view = super.getView(position, convertView, parent) as android.widget.TextView
+                                    val drawable =
+                                        androidx.core.content.ContextCompat
+                                            .getDrawable(hostActivity, icons[position].previewRes)
+                                            ?.mutate()
+                                    val size = 36.dpToPx
+                                    drawable?.setBounds(0, 0, size, size)
+                                    view.setCompoundDrawablesRelative(drawable, null, view.compoundDrawablesRelative[2], null)
+                                    view.compoundDrawablePadding = 16.dpToPx
+                                    return view
+                                }
+                            }
+                        com.google.android.material.dialog
+                            .MaterialAlertDialogBuilder(hostActivity)
+                            .setTitle(R.string.app_icon)
+                            .setSingleChoiceItems(adapter, selectedIndex) { dialog, which ->
+                                val chosen = icons[which]
+                                preferences.appIcon().set(chosen.key)
+                                eu.kanade.tachiyomi.util.system.AppIcon.apply(hostActivity.applicationContext, chosen)
+                                summary = hostActivity.getString(chosen.labelRes)
+                                icon = androidx.core.content.ContextCompat.getDrawable(hostActivity, chosen.previewRes)
+                                android.widget.Toast.makeText(hostActivity, R.string.app_icon_updated, android.widget.Toast.LENGTH_SHORT).show()
+                                dialog.dismiss()
+                            }.setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    }
+                }
             }
 
             preferenceCategory {

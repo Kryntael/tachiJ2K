@@ -153,6 +153,7 @@ abstract class PagerViewer(
 
             override fun onPageScrollStateChanged(state: Int) {
                 isIdle = state == ViewPager.SCROLL_STATE_IDLE
+                pager.onPagerScrollStateChanged(state)
                 if (!hasMoved) {
                     hasMoved = !isIdle
                 }
@@ -165,6 +166,8 @@ abstract class PagerViewer(
         pager.offscreenPageLimit = 1
         pager.id = R.id.reader_pager
         pager.adapter = adapter
+        pager.pageTurnAnimation = config.pageTurnAnimation
+        pager.paperBackColor = eu.kanade.tachiyomi.util.system.ThemeUtil.readerBackgroundColor(config.readerTheme)
         pager.addOnPageChangeListener(pagerListener)
         pager.tapListener = f@{ event ->
             val pos = PointF(event.x / pager.width, event.y / pager.height)
@@ -190,7 +193,12 @@ abstract class PagerViewer(
             false
         }
 
+        config.pageTurnAnimationChangedListener = { mode ->
+            pager.pageTurnAnimation = mode
+        }
+
         config.imagePropertyChangedListener = {
+            pager.paperBackColor = eu.kanade.tachiyomi.util.system.ThemeUtil.readerBackgroundColor(config.readerTheme)
             activity.isScrollingThroughPagesOrChapters = true
             refreshAdapter()
             activity.isScrollingThroughPagesOrChapters = false
@@ -510,7 +518,7 @@ abstract class PagerViewer(
             if (holder != null && config.navigateToPan && holder.canPanRight()) {
                 holder.panRight()
             } else {
-                pager.setCurrentItem(pager.currentItem + 1, config.usePageTransitions)
+                pager.turnToItemWithCurl(pager.currentItem + 1, config.usePageTransitions)
             }
         }
     }
@@ -525,7 +533,7 @@ abstract class PagerViewer(
             if (holder != null && config.navigateToPan && holder.canPanLeft()) {
                 holder.panLeft()
             } else {
-                pager.setCurrentItem(pager.currentItem - 1, config.usePageTransitions)
+                pager.turnToItemWithCurl(pager.currentItem - 1, config.usePageTransitions)
             }
         }
     }

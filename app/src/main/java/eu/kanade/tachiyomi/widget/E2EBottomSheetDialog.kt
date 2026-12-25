@@ -30,6 +30,20 @@ abstract class E2EBottomSheetDialog<VB : ViewBinding>(
         sheetBehavior = BottomSheetBehavior.from(binding.root.parent as ViewGroup)
 
         val contentView = binding.root
+        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+            (contentView.parent as? ViewGroup)?.let { sheetParent ->
+                sheetParent.background =
+                    eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
+                        context = activity,
+                        cornerRadiusDp = 0f,
+                        topLeftDp = 28f,
+                        topRightDp = 28f,
+                        fillAlpha = 216,
+                        strokeAlpha = 50,
+                    )
+                sheetParent.clipToOutline = true
+            }
+        }
 
         val aWic = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
         isLight = aWic.isAppearanceLightStatusBars

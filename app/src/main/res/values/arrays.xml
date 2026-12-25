@@ -142,4 +142,10 @@
         <item>@string/clean_read_manga_not_in_library</item>
     </string-array>
 
+    <string-array name="page_turn_animations">
+        <item>@string/page_turn_none</item>
+        <item>@string/page_turn_slide</item>
+        <item>@string/page_turn_curl</item>
+    </string-array>
+
 </resources>

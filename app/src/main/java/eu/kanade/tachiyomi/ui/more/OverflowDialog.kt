@@ -34,14 +34,24 @@ class OverflowDialog(
     init {
         setContentView(binding.root)
 
-        binding.overflowCardView.backgroundTintList =
-            ColorStateList.valueOf(
-                ColorUtils.blendARGB(
-                    activity.getResourceColor(R.attr.background),
-                    activity.getResourceColor(R.attr.colorPrimary),
-                    0.075f,
-                ),
+        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+            eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(
+                binding.overflowCardView,
+                cornerRadiusDp = 24f,
+                fillAlpha = 212,
+                strokeAlpha = 52,
+                elevationDp = 10f,
             )
+        } else {
+            binding.overflowCardView.backgroundTintList =
+                ColorStateList.valueOf(
+                    ColorUtils.blendARGB(
+                        activity.getResourceColor(R.attr.background),
+                        activity.getResourceColor(R.attr.colorPrimary),
+                        0.075f,
+                    ),
+                )
+        }
         binding.touchOutside.setOnClickListener {
             cancel()
         }

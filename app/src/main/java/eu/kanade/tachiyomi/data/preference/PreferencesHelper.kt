@@ -624,4 +624,19 @@ class PreferencesHelper(
 
     /** Extension repo URLs that are temporarily disabled without being deleted. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet(Keys.disabledExtensionRepos, emptySet())
+
+    /** Selected launcher icon alias key (see AppIcon). */
+    fun appIcon() = flowPrefs.getString(Keys.appIcon, "default")
+
+    /** Enables frosted translucent glassmorphism styling across app chrome and overlays. */
+    fun glassmorphismEnabled() = flowPrefs.getBoolean(Keys.glassmorphismEnabled, true)
+
+    /** Paged reader animation style: 0 = none, 1 = slide, 2 = Google Play Books page curl. */
+    fun pageTurnAnimation() = flowPrefs.getInt(Keys.pageTurnAnimation, PAGE_TURN_CURL)
+
+    companion object {
+        const val PAGE_TURN_NONE = 0
+        const val PAGE_TURN_SLIDE = 1
+        const val PAGE_TURN_CURL = 2
+    }
 }

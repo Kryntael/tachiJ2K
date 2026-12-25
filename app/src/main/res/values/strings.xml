@@ -1290,4 +1290,25 @@
     <string name="enable_repo">Enable store</string>
     <string name="disable_repo">Disable store</string>
     <string name="repo_disabled">Disabled</string>
+
+    <!-- App icon switcher -->
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_classic">Classic</string>
+    <string name="app_icon_cyan">Aurora Cyan</string>
+    <string name="app_icon_crimson">Sakura Crimson</string>
+    <string name="app_icon_mono">Obsidian Dark</string>
+    <string name="app_icon_updated">App icon updated. It may take a moment to refresh on your launcher.</string>
+
+    <!-- Glassmorphism UI overhaul -->
+    <string name="glassmorphism_ui">Glassmorphism UI</string>
+    <string name="glassmorphism_ui_summary">Use frosted translucent surfaces, soft specular borders, and floating navigation across the app</string>
+
+    <!-- Page curl animation -->
+    <string name="page_turn_animation">Page turn animation</string>
+    <string name="page_turn_none">None</string>
+    <string name="page_turn_slide">Slide</string>
+    <string name="page_turn_curl">Page curl</string>
+
+    <!-- Pre-release / beta badge -->
+    <string name="prerelease_alpha_label">Alpha / Pre-release</string>
 </resources>

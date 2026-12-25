@@ -55,6 +55,9 @@ class RepoHolder(
         metadata: RepoMetadata?,
         isEnabled: Boolean = true,
     ) {
+        (itemView as? com.google.android.material.card.MaterialCardView)?.let {
+            eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(it, cornerRadiusDp = 18f, elevationDp = 1f)
+        }
         // Set capitalized title.
         binding.editText.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {

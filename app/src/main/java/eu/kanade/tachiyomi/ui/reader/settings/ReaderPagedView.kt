@@ -42,6 +42,7 @@ class ReaderPagedView
                 zoomStart.bindToPreference(preferences.zoomStart(), 1)
                 cropBorders.bindToPreference(preferences.cropBorders())
                 pageTransitions.bindToPreference(preferences.pageTransitions())
+                pageTurnAnimation.bindToPreference(preferences.pageTurnAnimation())
                 pagerNav.bindToPreference(preferences.navigationModePager())
                 pagerInvert.bindToPreference(preferences.pagerNavInverted())
                 extendPastCutout.bindToPreference(preferences.pagerCutoutBehavior())
@@ -104,6 +105,7 @@ class ReaderPagedView
                 binding.zoomStart,
                 binding.cropBorders,
                 binding.pageTransitions,
+                binding.pageTurnAnimation,
                 binding.pagerNav,
                 binding.pagerInvert,
                 binding.pageLayout,
