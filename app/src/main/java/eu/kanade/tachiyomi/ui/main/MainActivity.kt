@@ -408,9 +408,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         binding = MainActivityBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
-        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-            binding.mainContent.background = eu.kanade.tachiyomi.util.system.Glassmorphism.createAmbientBackdrop(this)
-        }
 
         binding.toolbar.overflowIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         if (isTablet()) {
@@ -519,29 +516,17 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             binding.navBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 height = insets.getInsetsIgnoringVisibility(tappableElement()).bottom
             }
-            binding.bottomNav?.let { bottomNav ->
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomNav(bottomNav, systemInsets.bottom)
-            }
-            binding.sideNav?.let { sideNav ->
-                sideNav.updatePadding(
-                    left = 0,
-                    right = 0,
-                    bottom = systemInsets.bottom,
-                    top = systemInsets.top,
-                )
-                sideNav.translationX = 0f
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleSideNav(sideNav)
-            }
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(
-                binding.cardView,
-                cornerRadiusDp = 24f,
-                fillAlpha = 216,
-                strokeAlpha = 40,
-                elevationDp = 2f,
+            binding.bottomNav?.updatePadding(
+                bottom = systemInsets.bottom,
             )
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleIconButton(binding.toolbarFilterButton)
-            binding.bottomView?.isVisible =
-                !eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled() && systemInsets.bottom > 0
+            binding.sideNav?.updatePadding(
+                left = 0,
+                right = 0,
+                bottom = systemInsets.bottom,
+                top = systemInsets.top,
+            )
+            binding.sideNav?.translationX = 0f
+            binding.bottomView?.isVisible = systemInsets.bottom > 0
             binding.bottomView?.updateLayoutParams<ViewGroup.LayoutParams> {
                 height = systemInsets.bottom
             }
@@ -1057,9 +1042,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         if (insets == null) return
         binding.navBar.backgroundColor =
             when {
-                eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled() && binding.bottomNav != null -> {
-                    getColor(android.R.color.transparent)
-                }
                 // if the android q+ device has gesture nav, transparent nav bar
                 // this is here in case some crazy with a notch uses landscape
                 insets.isBottomTappable() -> {

@@ -275,7 +275,5 @@ object PreferenceKeys {
 
     const val appIcon = "app_icon"
 
-    const val glassmorphismEnabled = "glassmorphism_enabled"
-
     const val pageTurnAnimation = "page_turn_animation"
 }

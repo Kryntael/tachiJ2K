@@ -328,34 +328,11 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
 
         wic.isAppearanceLightStatusBars = themeLightStatusBars
         wic.isAppearanceLightNavigationBars = themeLightStatusBars
-        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-            binding.appBar.background =
-                eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
-                    context = this,
-                    cornerRadiusDp = 0f,
-                    bottomLeftDp = 20f,
-                    bottomRightDp = 20f,
-                    fillAlpha = 222,
-                    strokeAlpha = 36,
-                    tintOverride = contextCompatColor(R.color.surface_alpha),
-                )
-            binding.readerNav.root.background =
-                eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
-                    context = this,
-                    cornerRadiusDp = 28f,
-                    fillAlpha = 224,
-                    strokeAlpha = 40,
-                    tintOverride = contextCompatColor(R.color.surface_alpha),
-                )
-            ViewCompat.setBackgroundTintList(binding.readerNav.root, null)
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(binding.chaptersSheet.root)
-        } else {
-            binding.appBar.setBackgroundColor(contextCompatColor(R.color.surface_alpha))
-            ViewCompat.setBackgroundTintList(
-                binding.readerNav.root,
-                ColorStateList.valueOf(contextCompatColor(R.color.surface_alpha)),
-            )
-        }
+        binding.appBar.setBackgroundColor(contextCompatColor(R.color.surface_alpha))
+        ViewCompat.setBackgroundTintList(
+            binding.readerNav.root,
+            ColorStateList.valueOf(contextCompatColor(R.color.surface_alpha)),
+        )
 
         backPressedCallback =
             object : OnBackPressedCallback(enabled = true) {

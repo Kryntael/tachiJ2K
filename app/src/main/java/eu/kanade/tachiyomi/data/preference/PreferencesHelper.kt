@@ -628,9 +628,6 @@ class PreferencesHelper(
     /** Selected launcher icon alias key (see AppIcon). */
     fun appIcon() = flowPrefs.getString(Keys.appIcon, "default")
 
-    /** Enables frosted translucent glassmorphism styling across app chrome and overlays. */
-    fun glassmorphismEnabled() = flowPrefs.getBoolean(Keys.glassmorphismEnabled, true)
-
     /** Paged reader animation style: 0 = none, 1 = slide, 2 = Google Play Books page curl. */
     fun pageTurnAnimation() = flowPrefs.getInt(Keys.pageTurnAnimation, PAGE_TURN_CURL)
 

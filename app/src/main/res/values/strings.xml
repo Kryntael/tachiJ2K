@@ -1299,10 +1299,6 @@
     <string name="app_icon_mono">Obsidian Dark</string>
     <string name="app_icon_updated">App icon updated. It may take a moment to refresh on your launcher.</string>
 
-    <!-- Glassmorphism UI overhaul -->
-    <string name="glassmorphism_ui">Glassmorphism UI</string>
-    <string name="glassmorphism_ui_summary">Use frosted translucent surfaces, soft specular borders, and floating navigation across the app</string>
-
     <!-- Page curl animation -->
     <string name="page_turn_animation">Page turn animation</string>
     <string name="page_turn_none">None</string>

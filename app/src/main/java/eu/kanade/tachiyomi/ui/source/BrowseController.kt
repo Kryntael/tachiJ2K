@@ -155,13 +155,6 @@ class BrowseController :
 
     override fun onViewCreated(view: View) {
         super.onViewCreated(view)
-        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-            binding.browseFrameLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            binding.bottomSheet.extBottomSheet.backgroundTintList = null
-            binding.bottomSheet.sheetLayout.backgroundTintList = null
-            binding.bottomSheet.sheetLayout.background = null
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(binding.bottomSheet.extBottomSheet)
-        }
         val isReturning = adapter != null
         adapter = SourceAdapter(this)
         // Create binding.sourceRecycler and set adapter.

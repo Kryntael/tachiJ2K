@@ -220,14 +220,6 @@ class RecentsController(
             launchWithType = null
         }
         super.onViewCreated(view)
-        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-            binding.recentsFrameLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            binding.recycler.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            binding.downloadBottomSheet.dlBottomSheet.backgroundTintList = null
-            binding.downloadBottomSheet.sheetLayout.backgroundTintList = null
-            binding.downloadBottomSheet.sheetLayout.background = null
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(binding.downloadBottomSheet.dlBottomSheet)
-        }
         // Initialize adapter
         val isReturning = this::adapter.isInitialized
         adapter = RecentMangaAdapter(this)

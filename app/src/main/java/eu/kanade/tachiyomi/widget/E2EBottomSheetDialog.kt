@@ -30,14 +30,6 @@ abstract class E2EBottomSheetDialog<VB : ViewBinding>(
         sheetBehavior = BottomSheetBehavior.from(binding.root.parent as ViewGroup)
 
         val contentView = binding.root
-        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-            (contentView.parent as? ViewGroup)?.let { sheetParent ->
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(sheetParent)
-            }
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                window?.setBackgroundBlurRadius(28)
-            }
-        }
 
         val aWic = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
         isLight = aWic.isAppearanceLightStatusBars

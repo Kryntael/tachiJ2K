@@ -74,7 +74,6 @@ FilterTagGroup@JvmOverloads
             vararg extra: String?,
         ) {
             listener = root as? FilterTagGroupListener
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleFilterTagGroup(this)
             (layoutParams as? MarginLayoutParams)?.rightMargin = 5.dpToPx
             (layoutParams as? MarginLayoutParams)?.leftMargin = 5.dpToPx
             binding.firstButton.text = firstText

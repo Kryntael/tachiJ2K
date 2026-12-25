@@ -140,11 +140,10 @@ jobs:
             > **Pre-release / Beta:** This app is in active alpha/beta development. Always keep a backup before updating.
 
             ### What's New
-            - **Refined Dark Glassmorphism + Liquid Glass Visuals:** Replaced heavy milky/grey gradients and ambient glow haze with true AMOLED black (`#000000`), deep smoked-charcoal translucent surfaces, delicate `1dp` specular hairline borders, subtle lighting, and muted blue/lavender active accents
-            - **Fixed Category Header Blue Boxes:** Fixed `rearView` visibility bug in `LibraryHeaderHolder` and restored the clean, compact full-width category header layout (preserving swipe-to-edit/update and tap-to-collapse gestures)
-            - **Consistent Search Bars & Floating Dock:** Fixed `Controller.setAppBarBG` overwriting the search bar glass fill on Library and Recents; refined the floating translucent bottom navigation pill with a soft muted blue/lavender active tab indicator (all items & auto-hide preserved)
-            - **Cleaner Sheets & Jumper Pill:** Refined Browse `Extensions | Migration`, Downloads, Library Filter, and Chapters bottom sheets to deep smoked charcoal glass; refined the floating category jumper pill for crisp icon legibility
-            - **Keeps previous fixes:** Zero-copy hardware page-curl animation, classic icon restored + app icon switcher, and global *Settings → Appearance → Glassmorphism UI* toggle
+            - **Removed Glassmorphism UI:** Completely removed all glassmorphism styling, overlays, helper code, and the *Glassmorphism UI* settings toggle — returning the app to the clean, native Material 3 / AMOLED look
+            - **Kept Category Header Bug Fix:** Retained the `rearView.isVisible = false` fix in `LibraryHeaderHolder` and clean compact category header spacing
+            - **Kept Reader & Icon Features:** Zero-copy hardware Google Play Books-style page-curl animation, restored original Classic app icon as default, and the built-in app icon switcher (*Settings → Appearance → App icon*)
+            - **All other fork features preserved:** Resumable HTTP `Range` page downloads, configurable download cache refresh interval, opt-in auto 2-way tracker progress sync, enable/disable extension repos, and Android App info shortcut
 
             ---
 

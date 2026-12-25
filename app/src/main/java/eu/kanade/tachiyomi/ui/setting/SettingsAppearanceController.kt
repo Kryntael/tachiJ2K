@@ -89,17 +89,6 @@ class SettingsAppearanceController : SettingsController() {
                     }
                 }
 
-                switchPreference {
-                    bindTo(preferences.glassmorphismEnabled())
-                    titleRes = R.string.glassmorphism_ui
-                    summaryRes = R.string.glassmorphism_ui_summary
-
-                    onChange {
-                        (activity as? MainActivity)?.recreateFully() ?: activity?.recreate()
-                        true
-                    }
-                }
-
                 preference {
                     key = Keys.appIcon
                     isPersistent = false

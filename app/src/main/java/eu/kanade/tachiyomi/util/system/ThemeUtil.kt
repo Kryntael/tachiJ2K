@@ -65,23 +65,16 @@ fun AppCompatActivity.getThemeWithExtras(
     val useAmoled =
         (isInNightMode() || preferences.nightMode().get() == AppCompatDelegate.MODE_NIGHT_YES) &&
             preferences.themeDarkAmoled().get()
-    val useGlass = preferences.glassmorphismEnabled().get()
     if (oldTheme != null && useAmoled) {
         val array = oldTheme.obtainStyledAttributes(intArrayOf(R.attr.background))
         val bg = array.getColor(0, 0)
         array.recycle()
         if (bg == Color.BLACK) {
-            if (useGlass) {
-                oldTheme.applyStyle(R.style.ThemeOverlay_Tachiyomi_Glass, true)
-            }
             return oldTheme
         }
     }
     if (useAmoled) {
         theme.applyStyle(R.style.ThemeOverlay_Tachiyomi_Amoled, true)
-    }
-    if (useGlass) {
-        theme.applyStyle(R.style.ThemeOverlay_Tachiyomi_Glass, true)
     }
     return theme
 }

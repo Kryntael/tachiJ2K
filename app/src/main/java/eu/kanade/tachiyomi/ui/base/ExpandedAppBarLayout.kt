@@ -509,17 +509,7 @@ ExpandedAppBarLayout@JvmOverloads
                     mainToolbar?.isInvisible = false
                 }
                 if (tabsFrameLayout?.isVisible == false) {
-                    cardFrame?.backgroundColor =
-                        if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-                            eu.kanade.tachiyomi.util.system.Glassmorphism.glassBarColor(
-                                mainActivity,
-                                darkAlpha = 172,
-                                lightAlpha = 200,
-                                tintOverride = mainActivity.getResourceColor(R.attr.colorSurface),
-                            )
-                        } else {
-                            mainActivity.getResourceColor(R.attr.colorSurface)
-                        }
+                    cardFrame?.backgroundColor = mainActivity.getResourceColor(R.attr.colorSurface)
                 } else {
                     cardFrame?.backgroundColor = null
                 }

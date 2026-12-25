@@ -159,10 +159,6 @@ class LibraryHeaderHolder(
                 false
             }
         binding.rearView.isVisible = false
-        eu.kanade.tachiyomi.util.system.Glassmorphism.styleCategoryHeader(
-            container = binding.mainHeaderLayout,
-            contentLayout = binding.categoryHeaderLayout,
-        )
         val shorterMargin = adapter.headerItems.firstOrNull() == item
         binding.categoryTitle.updateLayoutParams<ConstraintLayout.LayoutParams> {
             topMargin =

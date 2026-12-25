@@ -118,11 +118,6 @@ class FilterBottomSheet
         }
 
         fun onCreate(controller: LibraryController) {
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(this)
-            eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassPill(binding.filterButton)
-            listOf(binding.groupBy, binding.expandCategories, binding.viewOptions).forEach { btn ->
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassButton(btn, cornerRadiusDp = 14f)
-            }
             clearButton = binding.clearFiltersButton
             binding.filterLayout.removeView(clearButton)
             fullFilterButton = binding.filterButton
