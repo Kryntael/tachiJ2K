@@ -534,10 +534,10 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             }
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleCard(
                 binding.cardView,
-                cornerRadiusDp = 28f,
+                cornerRadiusDp = 24f,
                 fillAlpha = 216,
-                strokeAlpha = 96,
-                elevationDp = 4f,
+                strokeAlpha = 40,
+                elevationDp = 2f,
             )
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleIconButton(binding.toolbarFilterButton)
             binding.bottomView?.isVisible =

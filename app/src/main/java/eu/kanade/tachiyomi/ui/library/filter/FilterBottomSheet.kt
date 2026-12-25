@@ -118,26 +118,10 @@ class FilterBottomSheet
         }
 
         fun onCreate(controller: LibraryController) {
-            if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
-                background =
-                    eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
-                        context = context,
-                        cornerRadiusDp = 26f,
-                        fillAlpha = 232,
-                        strokeAlpha = 92,
-                    )
-                elevation = 12f.dpToPx
-                clipToOutline = true
-                updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                    marginStart = 10.dpToPx
-                    marginEnd = 10.dpToPx
-                }
-            } else {
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(this)
-            }
+            eu.kanade.tachiyomi.util.system.Glassmorphism.styleBottomSheet(this)
             eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassPill(binding.filterButton)
             listOf(binding.groupBy, binding.expandCategories, binding.viewOptions).forEach { btn ->
-                eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassButton(btn, cornerRadiusDp = 16f)
+                eu.kanade.tachiyomi.util.system.Glassmorphism.styleGlassButton(btn, cornerRadiusDp = 14f)
             }
             clearButton = binding.clearFiltersButton
             binding.filterLayout.removeView(clearButton)

@@ -805,7 +805,17 @@ fun Controller.setAppBarBG(
         (this as? FloatingSearchInterface)?.showFloatingBar() == true && !includeTabView
     if (!isControllerVisible) return
     if (floatingBar) {
-        (activityBinding?.cardView as? CardView)?.setCardBackgroundColor(context.getResourceColor(R.attr.colorSurfaceContainer))
+        (activityBinding?.cardView as? CardView)?.setCardBackgroundColor(
+            if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+                eu.kanade.tachiyomi.util.system.Glassmorphism.glassBarColor(
+                    context,
+                    darkAlpha = 216,
+                    lightAlpha = 228,
+                )
+            } else {
+                context.getResourceColor(R.attr.colorSurfaceContainer)
+            },
+        )
         if (this !is SmallToolbarInterface &&
             activityBinding?.appBar?.useLargeToolbar == true &&
             activityBinding?.appBar?.compactSearchMode != true
@@ -831,11 +841,19 @@ fun Controller.setAppBarBG(
         activityBinding?.appBar?.setBackgroundColor(color)
         if ((this as? FloatingSearchInterface)?.showFloatingBar() == true) {
             val invColor =
-                ColorUtils.blendARGB(
-                    context.getResourceColor(R.attr.colorSurface),
-                    context.getResourceColor(R.attr.colorSurfaceContainer),
-                    1 - value,
-                )
+                if (eu.kanade.tachiyomi.util.system.Glassmorphism.isEnabled()) {
+                    eu.kanade.tachiyomi.util.system.Glassmorphism.glassBarColor(
+                        context,
+                        darkAlpha = 216,
+                        lightAlpha = 228,
+                    )
+                } else {
+                    ColorUtils.blendARGB(
+                        context.getResourceColor(R.attr.colorSurface),
+                        context.getResourceColor(R.attr.colorSurfaceContainer),
+                        1 - value,
+                    )
+                }
             (activityBinding?.cardView as? CardView)?.setCardBackgroundColor(
                 ColorStateList.valueOf(
                     invColor,

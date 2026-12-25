@@ -333,18 +333,18 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                 eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
                     context = this,
                     cornerRadiusDp = 0f,
-                    bottomLeftDp = 24f,
-                    bottomRightDp = 24f,
-                    fillAlpha = 218,
-                    strokeAlpha = 82,
+                    bottomLeftDp = 20f,
+                    bottomRightDp = 20f,
+                    fillAlpha = 222,
+                    strokeAlpha = 36,
                     tintOverride = contextCompatColor(R.color.surface_alpha),
                 )
             binding.readerNav.root.background =
                 eu.kanade.tachiyomi.util.system.Glassmorphism.createGlassDrawable(
                     context = this,
-                    cornerRadiusDp = 32f,
+                    cornerRadiusDp = 28f,
                     fillAlpha = 224,
-                    strokeAlpha = 88,
+                    strokeAlpha = 40,
                     tintOverride = contextCompatColor(R.color.surface_alpha),
                 )
             ViewCompat.setBackgroundTintList(binding.readerNav.root, null)
